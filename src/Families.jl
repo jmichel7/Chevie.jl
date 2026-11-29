@@ -622,7 +622,7 @@ The family object 'f' returned also has the properties:
 
   - `.special`: the index of the special element, which is `(x,φ)=(1,1)`.
 
-```julia-rep1
+```julia-repl
 julia> drinfeld_double(coxsym(3)) # needs "using GAP"
 Family(drinfeld_double(coxsym(3))) Drinfeld double D(coxsym(3))
 ┌───────┬────────────────────────────────────────────────────┐

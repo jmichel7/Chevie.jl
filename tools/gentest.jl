@@ -7,7 +7,9 @@ function gentests(ff::Vector{String};module_="Chevie")
     write(outio,
 """
 # auto-generated tests from julia-repl docstrings
-using Test, $module_
+using Test
+using GAP: GAP
+using $module_
 function mytest(file::String,cmd::String,man::String)
   println(file," ",cmd)
   exec=repr(MIME("text/plain"),eval(Meta.parse(cmd)),context=:limit=>true)
@@ -40,6 +42,7 @@ end
             end
             map(split(s,r"^julia> "m)[2:end])do t
               if !('"' in t)  t=replace(t,"\\\\"=>"\\") end # hack
+              t=replace(t,r"^\\u200B.*\n"m=>"")
               e,i=Meta.parse(t,1)
               cmd=t[1:i-1]
               cmd=replace(cmd,r"\s*(#.*)?(\n\s*)?$"=>"") # replace final comment

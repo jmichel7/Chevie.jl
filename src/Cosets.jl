@@ -165,16 +165,12 @@ G₁₄₍₂₄₎=G(-ζ₃²√-2)₅
 
 julia> RF=spets(R,W(1)) # spets and reflection_coset are synonyms
 G₁₄₍₂₄₎=²G(-ζ₃²√-2)₅
-```
 
-```julia-rep1
 julia> diagram(RF)
 ϕ acts as (1,2) on the component below
-③ ══③ G₅
+③ ══③ G(-ζ₃²√-2)₅
 1   2
-```
 
-```julia-repl
 julia> degrees(RF)
 2-element Vector{Tuple{Int64, Cyc{Int64}}}:
  (6, 1)

@@ -2161,16 +2161,12 @@ julia> C.obj # the (sliding circuits) summit set
 2-element Vector{GarsideElt{Perm{Int16}, BraidMonoid{Perm{Int16}, FiniteCoxeterGroup{Perm{Int16},Int64}}}}:
  32143
  21324
-```
 
-```julia-rep1
 julia> xprint(C;graph=true)   # show the conjugations among the summit set
-category with 2 objects and 4 generating maps
-     32143      21343      21324      13214
-32143────→ 32143────→ 21324────→ 21324────→ 32143
-```
+\u200Bcategory with 2 objects and 4 generating maps
+\u200B     32143      21343      21324      13214
+\u200B32143────→ 32143────→ 21324────→ 21324────→ 32143
 
-```julia-repl
 julia> conjcat(w;ss=Val(:ss)).obj # the super summit set
 4-element Vector{GarsideElt{Perm{Int16}, BraidMonoid{Perm{Int16}, FiniteCoxeterGroup{Perm{Int16},Int64}}}}:
  32143
@@ -2340,15 +2336,15 @@ julia> p=Presentation(M,vars=Symbol.(collect("abcdef")))
 Presentation: 6 generators, 15 relators of total length 62
 ```
 
-```julia-rep1
+```julia-repl
 julia> simplify(p)
-Presentation: 3 generators, 4 relators of total length 26
-Presentation: 3 generators, 3 relators of total length 16
+\u200BPresentation: 3 generators, 4 relators of total length 26
+\u200BPresentation: 3 generators, 3 relators of total length 16
 
 julia> display_balanced(p)
-1: ab=ba
-2: cac=aca
-3: cbc=bcb
+\u200B1: ab=ba
+\u200B2: cac=aca
+\u200B3: cbc=bcb
 ```
 """
 function GroupPresentations.Presentation(M::GarsideMonoid;vars=Symbol.("x",eachindex(M.atoms)))

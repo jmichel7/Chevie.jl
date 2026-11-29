@@ -20,16 +20,16 @@ Similarly    for   `println`,   `display`   we   have   [`xprintln`](@ref),
 `repr(x;context=IOContext(stdout,p...))`.  `xrepr(io,x)`  is  the  same  as
 `repr(x;context=io)`.
 
-```julia-rep1
+```julia-repl
 julia> @Pol q;p=(q^5+1)^2
 Pol{Int64}: q¹⁰+2q⁵+1
 
 julia> print(p)
-Pol([1, 0, 0, 0, 0, 2, 0, 0, 0, 0, 1])
+\u200BPol([1, 0, 0, 0, 0, 2, 0, 0, 0, 0, 1])
 julia> xprint(p)
-q¹⁰+2q⁵+1
+\u200Bq¹⁰+2q⁵+1
 julia> xprint(p;varname=:x)
-x¹⁰+2x⁵+1
+\u200Bx¹⁰+2x⁵+1
 julia> repr(2E(5,2)+2E(5,3))
 "Cyc{Int64}(-1-root(5))"
 
@@ -41,9 +41,9 @@ Most  objects in Chevie use  TeX for printing when  given the `IO` property
 giving the property `:TeX` when defining `Base.show(io::IO,
 ::MIME"text/latex", ...)` for these objects. Continuing the above example:
 
-```julia-rep1
+```julia-repl
 julia> xprint(p;TeX=true)
-q^{10}+2q^5+1
+\u200Bq^{10}+2q^5+1
 ```
 A  model we often  adopt for displaying  nicely complex objects is to first
 write  a nice  display using  `TeX` output.  This can  be used  directly in
@@ -369,7 +369,7 @@ properties of the `io` or as keywords.
     automatically computed taking in account `displaysize(io,2)`).
   - `dotzero`: if `true` replace a '0' by '.' in the table (default false).
 
-```julia-rep1
+```julia-repl
 julia> m=reshape(1:10:120,3,4)
 3×4 reshape(::StepRange{Int64, Int64}, 3, 4) with eltype Int64:
   1  31  61   91
@@ -377,31 +377,31 @@ julia> m=reshape(1:10:120,3,4)
  21  51  81  111
 
 julia> showtable(m)
-┌─┬────────────┐
-│1│ 1 31 61  91│
-│2│11 41 71 101│
-│3│21 51 81 111│
-└─┴────────────┘
+\u200B┌─┬────────────┐
+\u200B│1│ 1 31 61  91│
+\u200B│2│11 41 71 101│
+\u200B│3│21 51 81 111│
+\u200B└─┴────────────┘
 
 julia> labels=["x","y","z","t"];
 
 julia> showtable(m;cols=2:4,col_labels=labels,row_seps=[0,2,3])
-    y  z   t 
-┌─┬─────────┐
-│1│31 61  91│
-│2│41 71 101│
-├─┼─────────┤
-│3│51 81 111│
-└─┴─────────┘
+\u200B    y  z   t 
+\u200B┌─┬─────────┐
+\u200B│1│31 61  91│
+\u200B│2│41 71 101│
+\u200B├─┼─────────┤
+\u200B│3│51 81 111│
+\u200B└─┴─────────┘
 
 julia> showtable(m;col_labels=labels,rows_label="N",align="|r|ll|ll|")
-┌─┬─────┬──────┐
-│N│ x  y│ z   t│
-├─┼─────┼──────┤
-│1│1  31│61 91 │
-│2│11 41│71 101│
-│3│21 51│81 111│
-└─┴─────┴──────┘
+\u200B┌─┬─────┬──────┐
+\u200B│N│ x  y│ z   t│
+\u200B├─┼─────┼──────┤
+\u200B│1│1  31│61 91 │
+\u200B│2│11 41│71 101│
+\u200B│3│21 51│81 111│
+\u200B└─┴─────┴──────┘
 ```
 """
 function showtable(io::IO,t::AbstractMatrix; opt...)

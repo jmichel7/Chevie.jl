@@ -21,12 +21,10 @@ group  specified  by  the  Coxeter  group  or  coset  `W`  from the package
 ```julia-repl
 julia> W=rootdatum(:psu,5)
 psu₅
-```
-```julia-rep1
+
 julia> generic_decomposition_matrix(W,13)
-!!! Φ-decomposition matrices available for ²A₄: Φ₁₀ Φ₂ Φ₄ Φ₆
-```
-```julia-repl
+\u200B!!! Φ-decomposition matrices available for ²A₄: Φ₁₀ Φ₂ Φ₄ Φ₆
+
 julia> generic_decomposition_matrix(W,10)
 Φ₁₀-decomposition matrix for psu₅
 ┌──────┬─────────────────────────┐

@@ -1796,27 +1796,27 @@ The  returned  object  has  a  field  `scalar`  which  is  a  `Matrix{Int}`
 containing  the  induction  table,  and  the  other fields contain labeling
 information taken from the character tables of `u` and `g` when it exists.
 
-```julia-rep1
+```julia-repl
 julia> g=Group([Perm(1,2),Perm(2,3),Perm(3,4)])
-Group([(1,2),(2,3),(3,4)])
+Group((1,2),(2,3),(3,4))
 
 julia> u=Group( [ Perm(1,2), Perm(3,4) ])
-Group([(1,2),(3,4)])
+Group((1,2),(3,4))
+```
 
+```julia-repl
 julia> induction_table(u,g)  #     needs "using GAP"
 Induction table from Group((1,2),(3,4)) to Group((1,2),(2,3),(3,4))
 ┌───┬───────────────┐
 │   │X.1 X.2 X.3 X.4│
 ├───┼───────────────┤
-│X.1│  .   1   .   .│
+│X.1│  .   .   .   1│
 │X.2│  .   1   1   1│
-│X.3│  1   1   .   .│
-│X.4│  1   .   1   1│
+│X.3│  1   .   .   1│
+│X.4│  1   1   1   .│
 │X.5│  1   .   .   .│
 └───┴───────────────┘
-```
 
-```julia-repl
 julia> g=coxgroup(:A,3)
 A₃
 
@@ -1838,14 +1838,14 @@ Induction table from A₃₍₁₃₎=A₁×A₁Φ₁ to A₃
 
 `IO` attributes can be transmitted to the table format method
 
-```julia-rep1
+```julia-repl
 julia> xdisplay(t;rows=[5],cols=[3,2])
-Induction table from A₃₍₁₃₎=A₁×A₁Φ₁ to A₃
-┌────┬─────────┐
-│    │2,11 11,2│
-├────┼─────────┤
-│4   │   .    .│
-└────┴─────────┘
+\u200BInduction table from A₃₍₁₃₎=A₁×A₁Φ₁ to A₃
+\u200B┌────┬─────────┐
+\u200B│    │2,11 11,2│
+\u200B├────┼─────────┤
+\u200B│4   │   .    .│
+\u200B└────┴─────────┘
 ```
 
 It is also possible to TeX induction tables with `xdisplay(t;TeX=true)`.

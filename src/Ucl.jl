@@ -287,7 +287,7 @@ Coefficients of Xᵪ on Yᵩ for series L=G₂₍₎=Φ₁² W_G(L)=G₂
 ```
 
 An example which illustrates how to get the `shoji` names of classes
-```julia-rep1
+```julia-repl
 julia> uc=UnipotentClasses(coxgroup(:F,4));
 
 julia> uc.classes[10:end]
@@ -301,14 +301,14 @@ julia> uc.classes[10:end]
  UnipotentClass(F₄)
 
 julia> xdisplay(uc.classes[10:end],shoji=true)
-7-element Vector{UnipotentClass}:
- UnipotentClass(A₁+B₂)
- UnipotentClass(A₃+Ã₁)
- UnipotentClass(C₃)
- UnipotentClass(B₃)
- UnipotentClass(C₃+A₁)
- UnipotentClass(B₄)
- UnipotentClass(F₄)
+\u200B7-element Vector{UnipotentClass}:
+\u200B UnipotentClass(A₁+B₂)
+\u200B UnipotentClass(A₃+Ã₁)
+\u200B UnipotentClass(C₃)
+\u200B UnipotentClass(B₃)
+\u200B UnipotentClass(C₃+A₁)
+\u200B UnipotentClass(B₄)
+\u200B UnipotentClass(F₄)
 ```
 
 In  the `ICCTable` the  row labels and  column labels show  the two ways of
