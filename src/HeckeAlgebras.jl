@@ -884,7 +884,7 @@ end
 
 #--------------------------------------------------------------------------
 const MM=ModuleElt # HModuleElt is 3 times slower
-# TH=typeof Algebra P=typeof(keys) [Perms] C=typeof(coeffs)
+# b=basis TH=typeof(Algebra) C=typeof(coeffs) P=typeof(keys) [Perms]
 struct HeckeElt{b,TH,C,P}
   d::MM{P,C}
   H::TH
@@ -907,6 +907,12 @@ Algebras.basis(::HeckeElt{b})where b=b
 # HeckeElts are scalars for broadcasting
 Base.broadcastable(h::HeckeElt)=Ref(h)
 
+Base.:+(a::HeckeElt{t,TH,C}, b::Union{C,Number})where{t,TH,C}=a+one(a.H)*b
+Base.:-(a::HeckeElt{t,TH,C}, b::Union{C,Number})where{t,TH,C}=a-one(a.H)*b
+Base.:+(b::Union{C,Number},a::HeckeElt{t,TH,C})where{t,TH,C}=one(a.H)*b+a
+Base.:-(b::Union{C,Number},a::HeckeElt{t,TH,C})where{t,TH,C}=one(a.H)*b-a
+
+Base.:+(a::HeckeElt{t}, b::HeckeElt{t})where t=clone(a,a.d+b.d)
 Base.:+(a::HeckeElt{t}, b::HeckeElt{t})where t=clone(a,a.d+b.d)
 Base.:+(a::HeckeElt{t}, b::HeckeElt{t1})where {t,t1}=a+HeckeElt{t}(b)
 Base.:-(a::HeckeElt)=clone(a,-a.d)

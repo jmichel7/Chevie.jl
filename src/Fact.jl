@@ -19,8 +19,9 @@ end
 ltime::Float64=0.0
 function etime()
   newt=time()
-  string(round(newt-ltime;digits=5),"s")
+  res=string(round(newt-ltime;digits=5),"s")
   global ltime=newt
+  res
 end
 
 function iroot(n,k=2)
