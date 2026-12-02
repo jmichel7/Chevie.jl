@@ -913,7 +913,6 @@ Base.:+(b::Union{C,Number},a::HeckeElt{t,TH,C})where{t,TH,C}=one(a.H)*b+a
 Base.:-(b::Union{C,Number},a::HeckeElt{t,TH,C})where{t,TH,C}=one(a.H)*b-a
 
 Base.:+(a::HeckeElt{t}, b::HeckeElt{t})where t=clone(a,a.d+b.d)
-Base.:+(a::HeckeElt{t}, b::HeckeElt{t})where t=clone(a,a.d+b.d)
 Base.:+(a::HeckeElt{t}, b::HeckeElt{t1})where {t,t1}=a+HeckeElt{t}(b)
 Base.:-(a::HeckeElt)=clone(a,-a.d)
 Base.:-(a::HeckeElt{t}, b::HeckeElt{t})where t=clone(a,a.d-b.d)
