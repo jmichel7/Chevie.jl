@@ -403,7 +403,8 @@ function SquareHensel(f::Pol{<:Union{Integer,Rational}}, t)
           return res
         end
     # compute the factor coefficient bounds
-        bounds=min.(bounds,HenselBound(f))
+        k=HenselBound(f)
+        bounds=min.(bounds[1:length(k)],k)
         k=2*abs(lc)*bounds[maximum(filter(i->2i<=degree(f), t.degrees))]
         info("#I  new Hensel bound==", k)
     # remove true factors from <l> and corresponding <rep>
