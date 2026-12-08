@@ -9,6 +9,7 @@ using Chairmarks
 #1.13.2 144.94s (2.99 M alloc: 196.910 MiB, 0.09% gc, 0.25% compilation 60% recompilation)
 #1.14α2 131.41s (7.37 M alloc: 479.042 MiB, 0.28% gc, 2.13% compilation 93% recompilation)
 #1.14β1 129.28s (6.10 M alloc: 404.066 MiB, 0.25% gc, 2.24% compilation 92% recompilation)
+#1.14β2 114.65s (2.28 M alloc: 165.903 MiB, 0.13% gc, 0.24% compilation 38% recompilation)
 
 #julia> @b test_w0(coxsym(7))
 #1.9.4   10.091 ms (182390 allocs: 12.981 MiB)
@@ -39,7 +40,7 @@ end;
 #1.10.3  240.491 ms (4043780 allocs: 336.001 MiB)
 #1.11.rc 189.171 ms (8083258 allocs: 335.999 MiB)
 #1.11.5 140.902 ms (8083222 allocs: 335.998 MiB)
-#1.14β1 135.155 ms (8083214 allocs: 335.995 MiB)
+#1.14β2 113.184 ms (8083214 allocs: 335.995 MiB)
 #Elements(Group(List([1..9],i->(i,i+1)),()));; GAP3 takes 0.53s
 
 #julia> @b elements(coxgroup(:E,6))
@@ -192,6 +193,7 @@ end;
 #1.10.3  6.162 μs (101.75 allocs: 21.152 KiB)
 #1.11.rc 5.819 μs (151 allocs: 21.012 KiB)
 #1.13rc1 5.169 μs (171 allocs: 18.922 KiB)
+#1.14β2  5.082 μs (156 allocs: 18.453 KiB)
 u=CycPols.p(Pol());
 # @b u _(1) #GAP3 40μs
 #1.8.5   24.669 μs (553 allocations: 41.91 KiB)
@@ -201,3 +203,4 @@ u=CycPols.p(Pol());
 #1.8.5   4.749 ms (92895 allocations: 7.35 MiB)
 #1.10.3  4.906 ms (87044 allocs: 6.861 MiB)
 #1.11.rc 3.931 ms (114917 allocs: 6.631 MiB)
+#1.14β2  1.657 ms (58506 allocs: 2.871 MiB)
