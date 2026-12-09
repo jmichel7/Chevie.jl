@@ -33,9 +33,9 @@ function HeConjugate(WF,i,e;w=classreps(WF)[i],canonical=false)
   B=BraidMonoid(W)
 # set S to the matrix of the W-invariant scalar product
   S=toM(map((x,y)->x*y//2,rootlengths(W),eachrow(cartan(W))))
-  xprintln("Starting with w=",B(w)," of length ",length(W,w))
+  xprintln("Starting with w=",B(w)," of length ",length(W,w)," and eigenvalues ",e)
   xprintln("w is in class#",i," with minimal length ",
-    length(classinfo(WF)[:classwords][i])," and eigenvalues ",e)
+           length(classinfo(WF)[:classwords][i]))
   for l in e
     xprintln("\nUsing eigenvalue=",l)
     m=Cyc{Rational{Int}}.(reflrep(WF,w))
@@ -43,7 +43,7 @@ function HeConjugate(WF,i,e;w=classreps(WF)[i],canonical=false)
     println("   eigenspace V is ",size(V,1),"-dimensional")
     I=filter(i->V*reflrep(W,i)==V,1:nref(W))
     R=reflection_subgroup(W,I)
-    xprintln("   C_W(V).w=",spets(R,w))
+    xprintln("   C_W(V)w=",spets(R,w))
     v=nothing
 #    if issubset(inclusiongens(R),inclusiongens(W))
 ## try to see if we can find  a regular vector in Cbar
@@ -76,7 +76,8 @@ function HeConjugate(WF,i,e;w=classreps(WF)[i],canonical=false)
  #  if w1<>() and i<>[] then 
       xprintln("   conjugate to ",WF," by w1=",B(w1))
  #  fi;
-    xprintln("   w1 conjugates w to ",B(w)," part in parabolic=",BraidMonoid(W)(w))
+    xprintln("   w1 conjugates w to ",B(w)," part in parabolic=",
+              B(w/WF.phi))
     if isempty(I) println();return B(w) end # regular element
   end
 end

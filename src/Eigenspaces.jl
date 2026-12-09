@@ -170,8 +170,8 @@ Let  `WF` be a reflection group or a  reflection coset and `ζ` be a root of
 unity  such that some element of `WF` has a non-trivial `ζ`-eigenspace. The
 function   returns  the   index  of   a  conjugacy   class  of  `WF`  whose
 `ζ`-eigenspace  is  maximal  (amongst  all  `ζ `-eigenspaces of elements of
-`W`).  If no element of `WF`  has a non-trivial `ζ`-eigenspace the function
-returns `nothing`.
+`W`), and among those has a fixed space of maximal dimension. If no element
+of `WF` has a non-trivial `ζ`-eigenspace the function returns `nothing`.
 
 The  eigenvalue `ζ` can also  be specified by giving  an integer `d` (which
 then  specifies  `ζ=E(d)`)  or  a  fraction  `a//b`  which  then  specifies
@@ -198,7 +198,9 @@ position_regular_class(W,d::Rational)=position_regular_class(W,Root1(;r=d))
 function position_regular_class(W,d::Root1=E(1))
   drank=length(relative_degrees(W,d))
   if drank==0 return nothing end
-  return findfirst(x->count(==(d),x)==drank,refleigen(W))
+  r=refleigen(W)
+  l=findall(x->count(==(d),x)==drank,r)
+  argmax(i->count(==(E(1)),r[i]),l)
 end
 
 """
