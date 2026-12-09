@@ -11,11 +11,11 @@ using Chevie
  a  minimal  length  representative  is  obtained;  if  given in decreasing
  argument order a maximal length representative is obtained.
 
-  - if  keyword `w` is given  the algorithm starts  from that `w`  (by default 
-    the  algorithm starts from the representative  of the class obtained by
-    `classinfo(WF)[:classwords][i]`)
+  - if  keyword  `w`  is  given  the  algorithm starts from that `w∈WF` (by
+    default  the  algorithm  starts  from  the  representative of the class
+    obtained by `classinfo(WF)[:classwords][i]`)
 
-  - if  `canonical=true` and the eigenvalue `1` appears last in the list  `e` 
+  - if `canonical=true` and the eigenvalue `1` appears last in the list `e`
     the function returns the "canonical" element of the class as an element
     of  the braid monoid  of `W` (in  other cases it  returns an element of
     `W`).
@@ -23,7 +23,7 @@ using Chevie
  The He-Nie algorithm does the following, for each `ζ∈ e` in turn:
   - compute the (ζ+ζ⁻¹)-eigenspace `V=V_{ζ}+V_{ζ⁻¹}` of `w+w⁻¹`.
   - find a chamber `w1` containing in its closure a regular vector of `V`
-  - replace `w` by `w^w1` and `W` by `C_W(V)^w1`
+  - replace `w` by `w^w1` and `WF` by `(C_W(V)w)^w1`
  The list `e` can be obtained using `refleigen(W)[i]`.
 """
 function HeConjugate(WF,i,e;w=classreps(WF)[i],canonical=false)
@@ -77,7 +77,7 @@ function HeConjugate(WF,i,e;w=classreps(WF)[i],canonical=false)
       xprintln("   conjugate to ",WF," by w1=",B(w1))
  #  fi;
     xprintln("   w1 conjugates w to ",B(w)," part in parabolic=",BraidMonoid(W)(w))
-    if isempty(I) return B(w) end # regular element
+    if isempty(I) println();return B(w) end # regular element
   end
 end
 
