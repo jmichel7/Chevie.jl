@@ -12,19 +12,19 @@ julia> p=(x+x^2)^5
 Pol{Int64}: x¹⁰+5x⁹+10x⁸+10x⁷+5x⁶+x⁵
 
 julia> tp=Trunc(p,4)
-Trunc(4): x⁵+5x⁶+10x⁷+10x⁸+O(x⁹)
+Trunc{Int64}: x⁵+5x⁶+10x⁷+10x⁸+O(x⁹)
 ```
 The result here is a truncated series with 4 terms.
 You can do various operations with series
 ```julia-repl
 julia> inv(tp)
-Trunc(4): x⁻⁵-5x⁻⁴+15x⁻³-35x⁻²+O(x⁻¹)
+Trunc{Rational{Int64}}: x⁻⁵-5x⁻⁴+15x⁻³-35x⁻²+O(x⁻¹)
 
 julia> inv(tp)*tp
-Trunc(4): 1+O(x⁴)
+Trunc{Rational{Int64}}: 1+O(x⁴)
 
 julia> tp*2
-Trunc(4): 2x⁵+10x⁶+20x⁷+20x⁸+O(x⁹)
+Trunc{Int64}: 2x⁵+10x⁶+20x⁷+20x⁸+O(x⁹)
 ```
 By default the variable name to print `Trunc`s is the same as for `Pol`s.
 You can change that:
@@ -33,19 +33,19 @@ julia> Truncs.varname=:q
 :q
 
 julia> tp
-Trunc(4): q⁵+5q⁶+10q⁷+10q⁸+O(q⁹)
+Trunc{Int64}: q⁵+5q⁶+10q⁷+10q⁸+O(q⁹)
 
 julia> length(tp) # the number of terms
 4
 
 julia> tp+1  # "loss of precision"
-Trunc(4): 1+O(q⁴)
+Trunc{Int64}: 1+O(q⁴)
 
 julia> tp+Pol()^5 # ok here
-Trunc(4): 2q⁵+5q⁶+10q⁷+10q⁸+O(q⁹)
+Trunc{Int64}: 2q⁵+5q⁶+10q⁷+10q⁸+O(q⁹)
 
 julia> tp-Trunc(Pol()^5,4) # true loss of precision
-Trunc(3): 5q⁶+10q⁷+10q⁸+O(q⁹)
+Trunc{Int64}: 5q⁶+10q⁷+10q⁸+O(q⁹)
 ```
 As for `Pol`s, indexing gets the term of a given degree
 ```julia-repl
@@ -62,10 +62,10 @@ julia> a=(3Pol()^-2+1)/p
 Frac{Pol{Int64}}: (x²+3)/(x¹²+5x¹¹+10x¹⁰+10x⁹+5x⁸+x⁷)
 
 julia> Trunc(a,4)
-Trunc(4): 3q⁻⁷-15q⁻⁶+46q⁻⁵-110q⁻⁴+O(q⁻³)
+Trunc{Rational{Int64}}: 3q⁻⁷-15q⁻⁶+46q⁻⁵-110q⁻⁴+O(q⁻³)
 
 julia> Trunc(a,4)*tp
-Trunc(4): 3q⁻²+1+O(q²)
+Trunc{Rational{Int64}}: 3q⁻²+1+O(q²)
 ```
 
 We provide also convenience functions for `Mvp`s.
@@ -82,13 +82,13 @@ julia> Truncs.varname=:x
 :x
 
 julia> tden=Trunc(den,4,:x) # convenience for Trunc(Pol(den,:x),4)
-Trunc(4): -y+x+O(x⁴)
+Trunc{Mvp{Int64, Int64}}: -y+x+O(x⁴)
 
 julia> tfrac=Trunc(frac,4,:x)
-Trunc(4): -1-2y⁻¹x-2y⁻²x²-2y⁻³x³+O(x⁴)
+Trunc{Mvp{Int64, Int64}}: -1-2y⁻¹x-2y⁻²x²-2y⁻³x³+O(x⁴)
 
 julia> tden*tfrac
-Trunc(4): y+x+O(x⁴)
+Trunc{Mvp{Int64, Int64}}: y+x+O(x⁴)
 ```
 We also have Padé approximants:
 ```julia-repl
@@ -161,7 +161,7 @@ julia> p=Pol([2,0,1],-1)
 Pol{Int64}: x+2x⁻¹
 
 julia> Trunc(p,4)
-Trunc(4): 2x⁻¹+x+O(x³)
+Trunc{Int64}: 2x⁻¹+x+O(x³)
 ```
 """
 Trunc(p::Pol,i::Integer)=i<1 ? error("series must have ≥1 terms") : Trunc(p[p.v:p.v+i-1],p.v)
@@ -188,7 +188,7 @@ end
 # Newton's algorithm see [p.136; gcl92]
 function Base.inv(q::Trunc)
   if iszero(q) error("inv(0)") end
-  y=Trunc([inv(first(q.c)*1//1)],-q.v)
+  y=Trunc([1//first(q.c)],-q.v)
   two=Trunc(2,length(q))
   k=1
   while true
@@ -214,7 +214,7 @@ Base.:(//)(p::Trunc,q::Trunc)=p*inv(q)
 
 function Base.show(io::IO, ::MIME"text/plain", a::Trunc)
   if !haskey(io,:typeinfo) 
-    print(io,"Trunc($(length(a))): ")
+    print(io,typeof(a),": ")
     io=IOContext(io,:typeinfo=>typeof(a))
   end
   show(io,a)
@@ -254,7 +254,7 @@ julia> @Pol x
 Pol{Int64}: x
 
 julia> f=inv(Trunc(x^3+2x+1,6))
-Trunc(6): 1-2x+4x²-9x³+20x⁴-44x⁵+O(x⁶)
+Trunc{Rational{Int64}}: 1-2x+4x²-9x³+20x⁴-44x⁵+O(x⁶)
 
 julia> Truncs.continued_fraction(f)
 4-element Vector{Pol{Rational{Int64}}}:
@@ -302,7 +302,7 @@ julia> @Pol x
 Pol{Int64}: x
 
 julia> f=inv(Trunc(x^3+2x+1,6))
-Trunc(6): 1-2x+4x²-9x³+20x⁴-44x⁵+O(x⁶)
+Trunc{Rational{Int64}}: 1-2x+4x²-9x³+20x⁴-44x⁵+O(x⁶)
 
 julia> pade(f)
 Frac{Pol{Rational{Int64}}}: 1/(x³+2x+1)

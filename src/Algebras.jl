@@ -944,8 +944,6 @@ end
 
 Weyl.dim(A::SolomonAlgebra)=2^ngens(A.W)
 
-FiniteFields.char(::Type{T})where T=0
-
 const LIM=10000
 """
 `SolomonAlgebra(W,K)`

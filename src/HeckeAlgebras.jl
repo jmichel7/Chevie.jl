@@ -905,7 +905,7 @@ Base.length(a::HeckeElt)=length(a.d)
 Base.keys(a::HeckeElt)=keys(a.d)
 Base.values(a::HeckeElt)=values(a.d)
 Algebras.basis(::HeckeElt{b})where b=b
-Base.eltype(a::HeckeElt{b,TH,C})where{b,TH,C}=C
+Algebras.coefftype(a::HeckeElt{b,TH,C})where{b,TH,C}=C
 Base.one(h::HeckeElt{b})where b=HeckeElt{b}(one(h.H))
 
 # HeckeElts are scalars for broadcasting
@@ -959,7 +959,7 @@ means  `representation(h.H,r)`. The value of that representation applied to
 julia> H=hecke(coxsym(4),Pol(:q));T=Tbasis(H);
 
 julia> representation(T(1,2)^2,2)
-3×3 Matrix{Pol{Rational{Int64}}}:
+3×3 Matrix{Pol{Int64}}:
  -q²  -q²   0
  q²   0     0
  -q   -q+1  1
@@ -1107,10 +1107,10 @@ function Base.:*(a::HeckeElt{:T}, b::HeckeElt{:T})
     return clone(b,(a*clone(a,b.d)).d)
   end
   W=a.H.W
-  if eltype(a)!=eltype(b)
-    C=promote_type(eltype(a),eltype(b))
-    if C!=eltype(a) a=clone(a,ModuleElts.oncoeffs(x->C(x),a.d)) end
-    if C!=eltype(b) b=clone(b,ModuleElts.oncoeffs(x->C(x),b.d)) end
+  if coefftype(a)!=coefftype(b)
+    C=promote_type(coefftype(a),coefftype(b))
+    if C!=coefftype(a) a=clone(a,ModuleElts.oncoeffs(x->C(x),a.d)) end
+    if C!=coefftype(b) b=clone(b,ModuleElts.oncoeffs(x->C(x),b.d)) end
   end
   innermul(W,a,b)  # function barrier needed for performance
 end
