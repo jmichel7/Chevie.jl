@@ -715,7 +715,7 @@ julia> elements(M,4)
 function PermGroups.elements(M::LocallyGarsideMonoid,l::Integer)
   d=get!(M.prop,:elements)do
     Dict(0=>[M()],1=>M.(eachindex(M.atoms)))
-  end
+  end::Dict{Int,Vector{typeof(M())}}
   get!(d,l)do
     res=empty(d[1])
     for b in elements(M,l-1)
@@ -1704,7 +1704,7 @@ Base.one(M::DualBraidMonoid)=M.one
 Base.show(io::IO, M::DualBraidMonoid)=print(io,"DualBraidMonoid(",M.W,",c=",
                                             M.δword,")")
 
-function atomsinbraidmonoid(M::DualBraidMonoid) # for coxeter groups
+function atomsinbraidmonoid(M::DualBraidMonoid{T,TW})where{T,TW}#for coxgroups
   get!(M,:atomsinbraidmonoid)do
     W=M.W
     h=order(M.δ)
@@ -1716,7 +1716,7 @@ function atomsinbraidmonoid(M::DualBraidMonoid) # for coxeter groups
     B=BraidMonoid(W)
     w=unique!(map(x->B(x...),w))
     sort(w,by=x->findfirst(==(image(x)),refls(W,1:nref(W))))
-  end
+  end::Vector{GarsideElt{T,BraidMonoid{T,TW}}}
 end
 
 """
@@ -1835,17 +1835,19 @@ category with 88 objects and 660 generating maps
 function Category(atomsfrom::Function,o;action::Function=^)
   TM=eltype(atomsfrom(o))
   C=Category([o],[Pair{TM,Int}[]])
+  objects=Dict{typeof(o),Int}(o=>1)
   i=1
   while i<=length(C.obj)
     b=C.obj[i]
     for m in atomsfrom(b)
       target=action(b,m)
-      p=findfirst(==(target),C.obj)
+      p=get(objects,target,nothing)
   #	Print(b,"^",m.map,"->",m.tgt,"\n");
       if p===nothing
          push!(C.obj,target)
          push!(C.atoms,empty(C.atoms[1]))
          p=length(C.obj)
+         objects[target]=p
       end
       push!(C.atoms[i],m=>p)
     end
@@ -2091,7 +2093,9 @@ function representativeSC(b::GarsideElt,F::Function=(x,_=1)->x)
     b,r=slide(b,F)
     push!(l,(b,l[end][2]*b.M(r)))
   end
-  t=findfirst(x->x[1]==b,l)
+  t=let b=b
+    findfirst(x->x[1]==b,l)
+  end
   (conj=l[t][2],circuit=first.(l[t:end-1]))
 end
 
@@ -2499,32 +2503,33 @@ julia> shrink(b)
 ```
 """
 function shrink(b1::Vector{T})where T<:GarsideElt
+  if isempty(b1) return b1 end
   function f(b)
     ld,ln=length.(word.(fraction(b)))
     ld>ln ? (l=ld+ln,ld=ln,b=inv(b),s=true) : (l=ld+ln,ld=ld,b=b,s=true)
   end
-  simplified=false
-  function test(el,j)
+  function test(f,bs,el,j,simplified)
     p=f(el)
     pos=findfirst(==(p),bs)
     if pos!==nothing && pos!=j
       print(" eliminated")
-      simplified=true
+      simplified[]=true
       splice!(bs,max(pos,j))
       return true
     end
     if p>=bs[j] return false end
     print("<$(p.l)÷$(p.ld)>")
     bs[j]=p
-    simplified=true
+    simplified[]=true
     return false
   end
   bs=sort!(f.(b1))
+  simplified=Ref(false)
   while true
     globsimplified=false
     print("#I total length $(sum(x->x.l,bs)) maximal length $(bs[end].l)\n")
     for j in length(bs):-1:2
-      simplified=false
+      simplified[]=false
       print("#I $j:<$(bs[j].l)÷$(bs[j].ld)>")
       for ab in bs
         if !bs[j].s && !ab.s continue end
@@ -2536,11 +2541,12 @@ function shrink(b1::Vector{T})where T<:GarsideElt
         aib=ai*b
         bai=b*ai
 #       print("i=",i,"bs[i]=",bs[i]," bs[j]=",bs[j],"\n")
-        if test(aib,j) || test(bai,j) || test(aib*a,j) ||
-           test(a*bai,j) || test(a*b,j) || test(b*a,j)
+        if test(f,bs,aib,j,simplified) || test(f,bs,bai,j,simplified) ||
+           test(f,bs,aib*a,j,simplified) || test(f,bs,a*bai,j,simplified) ||
+           test(f,bs,a*b,j,simplified) || test(f,bs,b*a,j,simplified)
          break end
       end
-      if simplified globsimplified=true
+      if simplified[] globsimplified=true
       elseif j<=length(bs) bs[j]=(l=bs[j].l,ld=bs[j].ld,b=bs[j].b,s=false)
       else break
       end

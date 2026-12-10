@@ -492,6 +492,7 @@ two_tree=function(m::AbstractMatrix)
   r=size(m,1)
   if l==r return line end
   p=findfirst(x->any(i->!(i in line)&&(m[x,i]!=0),1:r),line)
+  if isnothing(p) return nothing end
   branch(line[p],line)
   if length(line)!=r return nothing end
   (line[p],sort([line[p-1:-1:1],line[p+1:l],line[l+1:r]], by=length)...)
@@ -1440,7 +1441,7 @@ PermRoot.refltype(W::Affine)=W.refltype
 ## Given an affine Weyl group W, x a vector in the basis of
 ## simple roots of W.W and w in W, returns the image of x under w.
 function AffineRootAction(W,w,x)
-  y=permutedims(vcat(x,[0,1]))*w
+  y=permutedims(vcat(x,[0]))*w
   y[eachindex(x)]-y[length(x)+1].*roots(W.W)[nref(W.W)]
 end
 
@@ -1448,13 +1449,13 @@ Base.isfinite(::Affine)=false
 
 function Perms.reflength(W::Affine,w)
   W0=W.W
-  r=W0.semisimpleRank
+  r=semisimpleRank(W0)
   Id=vcat(Matrix(1I,r,r),fill(0,r)')
   mov=map(v->AffineRootAction(W,w,v)-v,eachrow(Id))
   l=push!(map(i->refls(W0,i),eachindex(gens(W0))),refls(W0,nref(W0)))
   p=reflength(W0,prod(l[word(W,w)]))
-  dimw=minimum(length.(filter(x->GenLinearAlgebra.rank(vcat(mov,
-     roots(W0,x)))==length(x),parabolic_subgroups(W0))))
+  dimw=minimum(length.(filter(x->GenLinearAlgebra.rank(toM(vcat(mov,
+     roots(W0,x))))==length(x),parabolic_subgroups(W0))))
   2*dimw-p
 end
 

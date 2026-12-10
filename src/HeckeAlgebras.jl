@@ -416,7 +416,8 @@ function hecke(W::Group,para::Vector{<:Vector{C}};rootpara=fill(missing,ngens(W)
   H
 end
 
-function hecke(W::Group,p::Vector;rootpara=fill(missing,ngens(W)))
+function hecke(W::Group,p::Vector;rootpara=missing)
+  rootpara=rootpara isa AbstractVector ? rootpara : fill(rootpara,ngens(W))
   oo=ordergens(W)
   para=map(p,oo)do p, o
     if p isa Vector return p end
@@ -434,7 +435,8 @@ function hecke(W::Group,p::C=1;rootpara=missing)where C
   hecke(W,para;rootpara=fill(rootpara,ngens(W)))
 end
 
-function hecke(W::Group,p::Tuple;rootpara=fill(missing,ngens(W)))
+function hecke(W::Group,p::Tuple;rootpara=missing)
+  rootpara=rootpara isa AbstractVector ? rootpara : fill(rootpara,ngens(W))
   if length(p)==1
     para=fill(p[1],ngens(W))
     rootpara=fill(rootpara[1],ngens(W))
@@ -708,7 +710,7 @@ end
 function isrepresentation(W::Group,t;details=false)
   res=true
   for (i,o) in enumerate(ordergens(W))
-    rel=isone(W(i)^o)
+    rel=isone(t(i)^o)
     if !rel
       if !details return false end
       println("Error in ",ordinal(i)," order relation");
@@ -903,6 +905,8 @@ Base.length(a::HeckeElt)=length(a.d)
 Base.keys(a::HeckeElt)=keys(a.d)
 Base.values(a::HeckeElt)=values(a.d)
 Algebras.basis(::HeckeElt{b})where b=b
+Base.eltype(a::HeckeElt{b,TH,C})where{b,TH,C}=C
+Base.one(h::HeckeElt{b})where b=HeckeElt{b}(one(h.H))
 
 # HeckeElts are scalars for broadcasting
 Base.broadcastable(h::HeckeElt)=Ref(h)
@@ -994,7 +998,6 @@ function Base.one(H::HeckeAlgebra{C,T,TW})where {C,T,TW}
   end::HeckeElt{:T,HeckeAlgebra{C,T,TW},C,T}
 end
 
-Base.one(h::HeckeElt{:T})=one(h.H)
 Base.zero(H::HeckeAlgebra{C,T}) where {C,T} =HeckeElt{:T}(zero(MM{T,C}),H)
 
 """
@@ -1104,6 +1107,11 @@ function Base.:*(a::HeckeElt{:T}, b::HeckeElt{:T})
     return clone(b,(a*clone(a,b.d)).d)
   end
   W=a.H.W
+  if eltype(a)!=eltype(b)
+    C=promote_type(eltype(a),eltype(b))
+    if C!=eltype(a) a=clone(a,ModuleElts.oncoeffs(x->C(x),a.d)) end
+    if C!=eltype(b) b=clone(b,ModuleElts.oncoeffs(x->C(x),b.d)) end
+  end
   innermul(W,a,b)  # function barrier needed for performance
 end
 
@@ -1114,15 +1122,15 @@ function Base.inv(a::HeckeElt{:T})
   if length(a)!=1 error("can only invert single T(w)") end
   w,coeff=first(a)
   l=word(W,w)
-  if isempty(l) return inv(coeff)*one(H) end
+  if isempty(l) return (1//coeff)*one(H) end
   if length(l)==1
     i=only(l)
-    s=sum(H.para[i]);p=inv(coeff)*inv(prod(H.para[i]))
+    s=sum(H.para[i]);p=(1//coeff)*inv(prod(H.para[i]))
     return p*clone(a,ModuleElt(W()=>s,W(i)=>-one(s)))
   end
   d=div(length(l),2)
   T=Tbasis(H)
-  inv(T(W(l[d+1:end]...)))*inv(T(W(l[1:d]...)))
+  (1//coeff)*inv(T(W(l[d+1:end]...)))*inv(T(W(l[1:d]...)))
 end
 
 Cosets.Frobenius(x::HeckeElt,phi)=
@@ -1148,7 +1156,7 @@ q⁻²T.+(q⁻²-q⁻³)T₁+(q⁻³-q⁻⁴)T₁₂₁
 """
 function alt(a::HeckeElt{:T})
   if iszero(a) return a end
-  clone(a,MM(w=>bar(c)* (isone(w) ? 1 : inv(prod(prod(a.H.para[i])
+  clone(a,MM(w=>bar(c)* (isone(w) ? 1 : 1//(prod(prod(a.H.para[i])
         for i in word(a.H.W,w)))) for (w,c) in a;check=false))
 end
 
@@ -1233,7 +1241,7 @@ function class_polynomials(h::HeckeElt)
     end
     error("Geck-Kim-Pfeiffer theory")
   end
-
+  if isempty(h.d) return fill(zero(valtype(h.d)),length(minl)) end
   elm,coeff=first(h.d)
   min=fill(zero(coeff),length(minl))
   while length(h.d)>0

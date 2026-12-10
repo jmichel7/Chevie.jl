@@ -1,4 +1,6 @@
 using Chevie
+usefuleigen(W,i)=unique(filter(x->x.r<=1//2,refleigen(W,i)))
+
 """
  `HeConjugate(WF,i,e;w,canonical)`
 
@@ -13,7 +15,7 @@ using Chevie
 
   - if  keyword  `w`  is  given  the  algorithm starts from that `w∈WF` (by
     default  the  algorithm  starts  from  the  representative of the class
-    obtained by `classinfo(WF)[:classwords][i]`)
+    obtained by `classinfo(WF).classwords[i]`)
 
   - if `canonical=true` and the eigenvalue `1` appears last in the list `e`
     the function returns the "canonical" element of the class as an element
@@ -21,7 +23,7 @@ using Chevie
     `W`).
 
  The He-Nie algorithm does the following, for each `ζ∈ e` in turn:
-  - compute the (ζ+ζ⁻¹)-eigenspace `V=V_{ζ}+V_{ζ⁻¹}` of `w+w⁻¹`.
+  - compute the `(ζ+ζ⁻¹)`-eigenspace `V=V_{ζ}+V_{ζ⁻¹}` of `w+w⁻¹`.
   - find a chamber `w1` containing in its closure a regular vector of `V`
   - replace `w` by `w^w1` and `WF` by `(C_W(V)w)^w1`
  The list `e` can be obtained using `refleigen(W)[i]`.
@@ -80,23 +82,23 @@ function HeConjugate(WF,i,e;w=classreps(WF)[i],canonical=false)
               B(w/WF.phi))
     if isempty(I) println();return B(w) end # regular element
   end
+  println("not enough eigenvalues: parabolic non trivial")
 end
 
 # return an element of the i-th conjugacy class of WF of minimal length.
-MinConjugate(WF,i)=HeConjugate(WF,i,filter(x->x.r<=1//2,sort(unique(refleigen(WF,i)))));
+minconjugate(WF,i)=HeConjugate(WF,i,sort(usefuleigen(WF,i),by=x->x.r))
 
 # return an element of the i-th conjugacy class of WF of maximal length.
-MaxConjugate(WF,i)=HeConjugate(WF,i,filter(x->x.r<=1//2,sort(unique(refleigen(WF,i)),rev=true)));
+maxconjugate(WF,i)=HeConjugate(WF,i,sort(usefuleigen(WF,i),by=x->-x.r))
 
-function CanonicalConjugate(WF,i)
+function canonical_conjugate(WF,i)
   e=filter(x->x.r<=1//2,sort(unique(refleigen(WF,i))))
   if isone(e[1]) e=vcat(e[2:end],[e[1]]) end
   HeConjugate(WF,i,e;canonical=true)
 end
 
 # returns the length of the He conjugate
-function LengthHe(WF,i,e;canonical=false)
-#  if IsBound(arg[4]) then opt:=arg[4]; else opt:=rec();fi;
+function lengthHe(WF,i,e;canonical=false)
   if !(WF isa Spets) WF=spets(WF) end
   w=classreps(WF)[i]
   W=Group(WF)
@@ -116,15 +118,15 @@ function LengthHe(WF,i,e;canonical=false)
   res
 end
 
-function CanonicalLength(WF,i)
+function canonical_length(WF,i)
   e=unique(sort(refleigen(WF,i)))
   if isone(e[1]) e=vcat(e[2:end],[e[1]]) end
-  LengthHe(WF,i,e;canonical=true)
+  lengthHe(WF,i,e;canonical=true)
 end
 
 # returns the composition product π_{I_i}^c_i for canonical elements
-function CanonicalComposition(WF,i)
-  w=CanonicalConjugate(WF,i)
+function canonical_composition(WF,i)
+  w=canonical_conjugate(WF,i)
   o=order(image(w))
   w=map(x->[x[1],x[2]//2o],tally(Brieskorn_normal_form(w^o)))
   sort(w,by=x->-length(x[1]))

@@ -436,7 +436,7 @@ HeckeAlgebras.HeckeElt{:C}(h::HeckeElt{:T})=toKL(h,HeckeElt{:C},maximum)
 
 function getCp(H,w::P)where P
   W=H.W
-  u=inv(H.rootpara[1])
+  u=1//H.rootpara[1]
   Tres=HeckeElt{:T,typeof(H),typeof(u),P}
   cdict::Dict{P,Tres}=get!(H,Symbol("C'->T"))do
     Dict(one(W)=>(one(H)*one(u)))
@@ -450,22 +450,23 @@ function getCp(H,w::P)where P
       tmp=zero(res)
       for (e,coef) in res
        if e!=w 
-         a=rootpara(H,e)::typeof(u)
-         tmp+=positive_part(coef*a)*getCp(H,e) end
+         a=convert(typeof(u),rootpara(H,e))
+         cp=coef*a
+         tmp+=(cp isa Number ? cp : positive_part(cp))*getCp(H,e) end
       end
       res-tmp
     else #code from JM & FD (1999)
       elm=reduce(vcat,reverse(bruhatless(W,w)))
-      coeff=fill(inv(rootpara(H,w)),length(elm))# start with Lusztig  ̃T basis
+      coeff=fill(1//rootpara(H,w),length(elm))# start with Lusztig  ̃T basis
       f(w)= w==one(W) ? 1 : prod(y->-H.para[y][2],word(W,w))
       for i in 2:length(elm)
         x=elm[i]
         qx=rootpara(H,x)
         z=critical_pair(W,x,w)
-        if x!=z coeff[i]=f(z)*inv(f(x))*coeff[findfirst(==(z),elm)]
+        if x!=z coeff[i]=f(z)*(1//f(x))*coeff[findfirst(==(z),elm)]
         else
           coeff[i]=-negative_part(sum(j->
-            bar(qx*inv(Tbasis(H)(inv(elm[j])))[x])*coeff[j],1:i-1))*inv(qx)
+            bar(qx*inv(Tbasis(H)(inv(elm[j])))[x])*coeff[j],1:i-1))*1//qx
         end
       end
       HeckeElt{:T}(ModuleElt(Pair.(elm,coeff)),H)
@@ -481,16 +482,20 @@ HeckeAlgebras.HeckeElt{:T}(h::HeckeElt{:C})=
   sum(alt(getCp(h.H,e))*c*(-1)^length(h.H.W,e) for (e,c) in h;init=zero(h.H))
 
 HeckeAlgebras.alt(h::HeckeElt{sCp})=
- sum(HeckeElt{:C}(ModuleElt(p=>bar(c)*(-1)^length(h.H.W,p)),h.H) for (p,c) in h)
+ sum(HeckeElt{:C}(ModuleElt(p=>bar(c)*(-1)^length(h.H.W,p)),h.H) for (p,c) in h;
+     init=HeckeElt{:C}(zero(h.d),h.H))
 
 HeckeAlgebras.alt(h::HeckeElt{:C})=
-sum(HeckeElt{sCp}(ModuleElt(p=>bar(c)*(-1)^length(h.H.W,p)),h.H) for (p,c) in h)
+sum(HeckeElt{sCp}(ModuleElt(p=>bar(c)*(-1)^length(h.H.W,p)),h.H) for (p,c) in h;
+     init=HeckeElt{sCp}(zero(h.d),h.H))
 
 HeckeAlgebras.β(h::HeckeElt{sCp})=
-  sum(HeckeElt{:D}(ModuleElt(longest(h.H.W)*p=>bar(c)),h.H) for (p,c) in h)
+  sum(HeckeElt{:D}(ModuleElt(longest(h.H.W)*p=>bar(c)),h.H) for (p,c) in h;
+      init=HeckeElt{:D}(zero(h.d),h.H))
 
 HeckeAlgebras.β(h::HeckeElt{:C})=
-  sum(HeckeElt{sDp}(ModuleElt(longest(h.H.W)*p=>bar(c)),h.H) for (p,c) in h)
+  sum(HeckeElt{sDp}(ModuleElt(longest(h.H.W)*p=>bar(c)),h.H) for (p,c) in h;
+      init=HeckeElt{sDp}(zero(h.d),h.H))
 
 """
 `Dbasis(H)`
@@ -570,16 +575,21 @@ end
 HeckeAlgebras.HeckeElt{sDp}(h::HeckeElt{:T})=toKL(h,HeckeElt{sDp},minimum)
 
 HeckeAlgebras.alt(h::HeckeElt{sDp})=
-sum(HeckeElt{:D}(ModuleElt(p=>bar(c)*(-1)^length(h.H.W,p)),h.H) for (p,c) in h)
+sum(HeckeElt{:D}(ModuleElt(p=>bar(c)*(-1)^length(h.H.W,p)),h.H) for (p,c) in h;
+    init=HeckeElt{:D}(zero(h.d),h.H))
 
 HeckeAlgebras.alt(h::HeckeElt{:D})=
-sum(HeckeElt{sDp}(ModuleElt(p=>bar(c)*(-1)^length(h.H.W,p)),h.H) for (p,c) in h)
+sum(HeckeElt{sDp}(ModuleElt(p=>bar(c)*(-1)^length(h.H.W,p)),h.H) for (p,c) in h;
+    init=HeckeElt{sDp}(zero(h.d),h.H))
 
 HeckeAlgebras.β(h::HeckeElt{sDp})=
-  sum(HeckeElt{:C}(ModuleElt(longest(h.H.W)*p=>bar(c)),h.H) for (p,c) in h)
+  sum(HeckeElt{:C}(ModuleElt(longest(h.H.W)*p=>bar(c)),h.H) for (p,c) in h;
+      init=HeckeElt{:C}(zero(h.d),h.H))
+
 
 HeckeAlgebras.β(h::HeckeElt{:D})=
-  sum(HeckeElt{sCp}(ModuleElt(longest(h.H.W)*p=>bar(c)),h.H) for (p,c) in h)
+  sum(HeckeElt{sCp}(ModuleElt(longest(h.H.W)*p=>bar(c)),h.H) for (p,c) in h;
+      init=HeckeElt{sCp}(zero(h.d),h.H))
 
 #----------------------------------Left cells --------------------------
 @GapObj struct LeftCell{G<:Group}
@@ -630,7 +640,7 @@ function character(c::LeftCell)
     cc=decompose(ct,cc)
     char=vcat(map(i->fill(i,cc[i]),1:length(cc))...)
     a=charinfo(c.group).a[char]
-    if !allequal(c.a) error() else c.a=a[1] end
+    if !allequal(a) error() else c.a=a[1] end
     char
   end::Vector{Int}
 end

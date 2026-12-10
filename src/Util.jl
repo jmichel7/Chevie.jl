@@ -54,29 +54,36 @@ export cartesian, tcartesian, cart2lin, lin2cart
 `cartesian(a::AbstractVector...)`
 
 A variation on `Iterators.product` which gives the same result as GAP's
-`Cartesian` (thanks to `permutedims`)
+`Cartesian`
 """
 function cartesian(a::AbstractVector...)
   if isempty(a) return [] end
-  vec(permutedims(collect.(Iterators.product(a...)),reverse(eachindex(a))))
-end
-
-# faster version returning tuples
-function tcartesian(a::AbstractVector...)
-  if isempty(a) return Tuple{Any}[] end
-  vec(permutedims(collect(Iterators.product(a...)),reverse(eachindex(a))))
+  vec([collect(reverse(t)) for t in Iterators.product(reverse(a)...)])
 end
 
 """
-`cart2lin([l₁,…,lₙ],[i₁,…,iₙ])` is GAP3 PositionCartesian
-faster findfirst(==([i1,…,iₙ]),cartesian(1:l₁,…,1:lₙ))
+`tcartesian(a::AbstractVector...)`
+
+A variation on `Iterators.product` which gives the same result as GAP's
+`Cartesian`, except returns tuples instead of vectors. *Very fast*
+"""
+function tcartesian(a::AbstractVector...)
+  if isempty(a) return Tuple{Any}[] end
+  vec([reverse(t) for t in Iterators.product(reverse(a)...)])
+end
+
+"""
+`cart2lin([l₁,…,lₙ],[i₁,…,iₙ])` is GAP3 PositionCartesian, that is a
+faster `findfirst(==([i1,…,iₙ]),cartesian(1:l₁,…,1:lₙ))`
+
 very fast with 2 Tuple arguments
+`cart2lin((l₁,…,lₙ),(i₁,…,iₙ))`
 """
 cart2lin(l,ind)=LinearIndices(Tuple(reverse(l)))[reverse(ind)...]
 
 """
-`lin2cart([l₁,…,lₙ],i)` is GAP3 CartesianAt
-faster cartesian(map(j->1:j,l))[i]
+`lin2cart([l₁,…,lₙ],i)` is GAP3 CartesianAt, that is a
+faster `cartesian(map(j->1:j,l))[i]`
 """
 lin2cart(dims,i)=reverse(Tuple(CartesianIndices(reverse(Tuple(dims)))[i]))
 end

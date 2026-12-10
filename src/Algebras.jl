@@ -133,7 +133,8 @@ struct AlgebraHom{TA<:FiniteDimAlgebra,TB<:FiniteDimAlgebra}
   images::Vector{<:AlgebraElt{TB}}
 end
 
-(H::AlgebraHom)(h::AlgebraElt)=sum(H.images[k]*c for (k,c) in h.d)
+(H::AlgebraHom)(h::AlgebraElt)=sum(H.images[k]*c for (k,c) in h.d;
+                                   init=zero(one(H.target)))
 
 """
 `gens(A::FiniteDimAlgebra)`
@@ -194,6 +195,7 @@ Base.:*(a::AlgebraElt, b)=AlgebraElt(a.A,a.d*b)
 Base.:*(b,a::AlgebraElt)=AlgebraElt(a.A,b*a.d)
 Base.://(a::AlgebraElt, b)=AlgebraElt(a.A,a.d//b)
 Base.zero(a::AlgebraElt)=AlgebraElt(a.A,zero(a.d))
+Base.copy(a::AlgebraElt)=AlgebraElt(a.A,copy(a.d))
 Base.:^(a::AlgebraElt, n::Integer)=n>=0 ? Base.power_by_squaring(a,n) :
                                           Base.power_by_squaring(inv(a),-n)
 Base.isless(a::AlgebraElt,b::AlgebraElt)=isless(a.d,b.d)
@@ -222,8 +224,16 @@ end
 GenLinearAlgebra.charpoly(a::AlgebraElt)=Pol(charpoly(Matrix(a)))
 
 function minpoly(a::AlgebraElt)
-  p=charpoly(a)
-  exactdiv(p,gcd(p,derivative(p)//1))
+  powers=[one(a)]
+  B=permutedims(coefficients(one(a)))
+  for k in 1:dim(a.A)
+    push!(powers,powers[end]*a)
+    v=coefficients(powers[end])
+    c=solutionmat(B,v)
+    if !isnothing(c) return Pol(vcat(-c,one(c[1]))) end
+    B=vcat(B,permutedims(v))
+  end
+  error("powers in a finite-dimensional algebra should be dependent!")
 end
 
 # generic fallback
@@ -612,14 +622,7 @@ end
 
 function PermRoot.radical(A::PolynomialQuotientAlgebra)
   get!(A,:radical) do
-    if A.char==0
-      der=derivative(A.p)
-      res=gcd(A.p//gcd(der,A.p),der)
-      A.radical=twosided_ideal(A,[AlgebraElt(A,ModuleElt(A.class(res)))])
-      A.radicalpowers=[A.radical]
-      return A.radical
-    end
-    res=prod(first.(filter(i->i[2]>1,A.fp)),init=Pol([1],0))
+    res=prod(first.(A.fp);init=one(A.p))
     A.radical=twosided_ideal(A,[AlgebraElt(A,ModuleElt(A.class(res)))])
     A.radicalpowers=[A.radical]
     A.radical
@@ -714,7 +717,8 @@ function GrothendieckRing(G::Group,T=Int)
 end;
 
 function idempotents(A::GrothendieckRing{T}) where T
-  e=map(i->sum((conj.(A.ct.irr[:,i]).//A.ct.centralizers[i]).*basis(A)),1:dim(A))
+  b=basis(A)*1//1
+  e=map(i->sum((conj.(A.ct.irr[:,i]).//A.ct.centralizers[i]).*b),1:dim(A))
   if char(T)==0 return e end
   e=let e=e 
     map(i->sum(e[i]),pprimesections(A.G,char(T)))
@@ -939,6 +943,8 @@ function injection(A::SolomonAlgebra{T})where T
 end
 
 Weyl.dim(A::SolomonAlgebra)=2^ngens(A.W)
+
+FiniteFields.char(::Type{T})where T=0
 
 const LIM=10000
 """

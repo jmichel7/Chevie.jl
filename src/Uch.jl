@@ -1151,9 +1151,9 @@ julia> almostchar(W,1)
 ```
 """
 almost_character=function(W,i)
-  ct=CharTable(W)
-  dl=dlchar.(Ref(W),1:length(ct.charnames))
-  sum(ct.irr[i,:] .* classes(ct).//length(W).*dl)
+  uc=UnipotentCharacters(W)
+  uniform=charnumbers(uc.almostHarishChandra[1])
+  unichar(W,fourier(uc)[uniform[i],:])
 end
 
 const almostchar=almost_character

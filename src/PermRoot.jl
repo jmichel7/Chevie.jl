@@ -382,8 +382,9 @@ julia> asreflection([-1 0 0;1 1 0;0 0 1],[1,0,0])
 function asreflection(m::AbstractMatrix,r::AbstractVector)
   rr=I-m
   rc=map(j->ratio(rr[j,:],r),axes(m,1))
+  if nothing in rc return end
   zeta=ratio(transpose(m)*r,r)
-  if isnothing(zeta) return end
+  if isnothing(zeta) || zeta==1 return end
   rzeta=Root1(zeta)
   if isnothing(rzeta) return end
   (root=r,coroot=rc,eig=rzeta,isunitary=rc*(r'*r)==(1-zeta)*conj(r))
@@ -666,7 +667,7 @@ julia> cartan(W)
 function cartan(W::PermRootGroup{T,T1})where {T,T1}
   get!(W,:cartan)do
     istorus(W) ? fill(0,0,0) : cartan(W,1:ngens(W))
-  end
+   end::Matrix{T}
 end
 
 function cartan(t::TypeIrred;permute=false)

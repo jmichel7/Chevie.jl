@@ -437,6 +437,8 @@ julia> schur_functor(m,[2,2])
 """
 function schur_functor(A::AbstractMatrix,λ)
   n=sum(λ)
+  if n==0 return hcat(one(eltype(A))) end
+  if n==1 return copy(A) end
   Sn=coxsym(n)
   p=findfirst(==(λ),partitions(n))
 # r=representation(Sn,p)
@@ -472,8 +474,9 @@ end
 
 "`dim_schur(n,λ)` the dimension of `schur_functor(M,λ)` for `M` of size (n,n)"
 function dim_schur(n,λ)
+  if length(λ)>n return 0 end
   l(i)=i>length(λ) ? 0 : λ[i]
-  Integer(prod(1+(l(i)-l(j))//(j-i) for i in 2:n for j in 1:i-1))
+  Integer(prod(1+(l(i)-l(j))//(j-i) for i in 2:n for j in 1:i-1;init=1//1))
 end
 
 """
@@ -1441,7 +1444,8 @@ function representation(W::Union{Hastype,FiniteCoxeterGroup},i::Integer)
   end
   if length(tt)==1 
     r=representation(tt[1],i,chevieget(tt[1],:Representation,i))
-    W isa Spets ? (gens=r.gens[pt],r.F) : r[pt]
+    if isnothing(r) return nothing end
+    return W isa Spets ? (gens=r.gens[pt],r.F) : r[pt]
   end
   v=lin2cart(chevieget.(tt,:nconjugacy_classes),i)
   mm=map((t,j)->representation(t,j,chevieget(t,:Representation,j)),tt,v)

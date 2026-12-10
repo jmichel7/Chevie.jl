@@ -241,6 +241,7 @@ function Primes.factor(f0::Pol{T})where T<:Union{Integer,Rational{<:Integer}}
   if 1==degree(f)
     info("#I  f is linear")
     push!(fact,f=>1)
+    if !isone(d) push!(fact,Pol(1//d)=>1) end
     return fact
   end
   # shift the zeros of f if appropriate
@@ -293,14 +294,12 @@ julia> Fact.LogInt(1,10)
 function LogInt(n, base)
   if n<1 error("n must be positive") end
   if base<2 error("base must be greater than 1") end
-  function log(b)
-    if b>n return 0 end
-    i=2log(b^2) # changes n
-    if b>n return i
-    else n=div(n, b); return i+1
-    end
+  res=0
+  while n>=base
+    n=div(n,base)
+    res+=1
   end
-  log(base)
+  res
 end
 
 Modulo.Mod(x::Pol,p)=Pol(Mod.(x.c,p),x.v)
@@ -433,7 +432,7 @@ function SquareHensel(f::Pol{<:Union{Integer,Rational}}, t)
 end
 
 # f/g if coeffbounds are given by b
-function TrialQuotient(f::Pol{T},g,b)where T
+function TrialQuotient(f::Pol{<:Rational{<:Integer}},g,b)
 # @show f,g,b
   CoeffAbs(p::Pol)=maximum(abs.(numerator.(p.c)))
   CoeffAbs(p::Rational)=abs(numerator(p))
@@ -450,36 +449,15 @@ function TrialQuotient(f::Pol{T},g,b)where T
   q=[]
   n=length(g.c)
   m=length(f.c)-n
-  if T<:Rational
-    q=reverse(map(0:m)do i
-      c=f[m-i+n-1]/g[end]
-      if CoeffAbs(c)>a
-        info("#I early1 break")
-        return nothing
-      end
-      f.c[(m-i-f.v).+(1:n)].-=c*g.c
-      c
-    end)
-  else
-    f//=1
-    for i in 0:m
-      c=exactdiv(f[m-i+n-1],g[end])
-      if isnothing(c) return c end
-      if CoeffAbs(c)>a
-        info("#I early2 break");
-        return nothing
-      end
-      for k in 1:n
-        f.c[m-i+k-f.v]-=c*g.c[k]
-#       @show f,m,i,k,b
-        if CoeffAbs(f[m-i+k-1])>b
-          info("#I early3 break")
-          return nothing
-        end
-      end
-      q[m-i+1]=c
+  q=reverse(map(0:m)do i
+    c=f[m-i+n-1]/g[end]
+    if CoeffAbs(c)>a
+      info("#I early1 break")
+      return nothing
     end
-  end
+    f.c[(m-i-f.v).+(1:n)].-=c*g.c
+    c
+  end)
   for i in 1:m+n
     if !iszero(f[i-1])
        info("#I early4 break")

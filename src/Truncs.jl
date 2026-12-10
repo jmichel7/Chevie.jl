@@ -114,6 +114,8 @@ varname::Symbol=LaurentPolynomials.varname
 Base.length(p::Trunc)=length(p.c)
 Base.iszero(p::Trunc)=iszero(p.c)[1]
 Base.eltype(::Trunc{T}) where T =T
+Base.:(==)(p::Trunc,q::Trunc)=p.v==q.v && p.c==q.c
+Base.hash(p::Trunc,h::UInt)=hash((p.v,p.c),h)
 
 function Base.:*(p::Trunc,q::Trunc)
   l=min(length(p),length(q))
@@ -186,7 +188,7 @@ end
 # Newton's algorithm see [p.136; gcl92]
 function Base.inv(q::Trunc)
   if iszero(q) error("inv(0)") end
-  y=Trunc([1//first(q.c)],-q.v)
+  y=Trunc([inv(first(q.c)*1//1)],-q.v)
   two=Trunc(2,length(q))
   k=1
   while true
@@ -313,9 +315,8 @@ function pade(f::Trunc,i=length(f))
 end
 
 Trunc(::typeof(sin),n)=Trunc(map(i->
-                      iseven(i) ? 0//1 : (-1)^div(i,2)//factorial(i),0:n-1),0)
+  iseven(i) ? 0//1 : (-1)^div(i,2)//factorial(n≤21 ? i : big(i)),0:n-1),0)
 Trunc(::typeof(cos),n)=Trunc(map(i->
-                      isodd(i) ? 0//1 : (-1)^div(i,2)//factorial(i),0:n-1),0)
-Trunc(::typeof(exp),n)=Trunc(map(i->1//factorial(i),0:n-1),0)
-Trunc{T}(::typeof(exp),n) where T=Trunc(map(i->1//factorial(T(i)),0:n-1),0)
+  isodd(i) ? 0//1 : (-1)^div(i,2)//factorial(n≤22 ? i : big(i)),0:n-1),0)
+Trunc(::typeof(exp),n)=Trunc(map(i->1//factorial(n≤21 ? i : big(i)),0:n-1),0)
 end

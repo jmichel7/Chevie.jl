@@ -948,7 +948,12 @@ coxeter_symmetric_group(n::Int)=coxeter_symmetric_group(1:n)
 
 const coxsym=coxeter_symmetric_group
 
-function coxsym(d::AbstractVector{<:Integer},n=maximum(d))
+function coxsym(d::AbstractVector{<:Integer},n=isempty(d) ? 0 : maximum(d))
+  if isempty(d) 
+    return CoxSym(Group(Perm{Perms.Idef}[],Perm()),Tuple{Int64, Int64}[],
+          Perm{Perms.Idef}[],Int[],0,
+          Dict{Symbol,Any}(:unique_refls=>Int[],:simple_reps=>Int[]))
+  end
   if !(issorted(d) && d[1]>=1) error(d," should be increasing and positive") end
   gens=map(i->Perm(d[i],d[i+1];degree=n),1:length(d)-1)
   inversions=[(d[i],d[i+k]) for k in 1:length(d)-1 for i in 1:length(d)-k]
@@ -962,8 +967,9 @@ function coxsym(d::AbstractVector{<:Integer},n=maximum(d))
 end
 
 function Base.show(io::IO, W::CoxSym)
-  if W.d==W.d[1]:W.d[end] 
-    n= W.d[1]==1 ? string(W.d[end]) : string(W.d[1]:W.d[end])
+  if isempty(W.d) n=0
+  elseif W.d==W.d[begin]:W.d[end] 
+    n= W.d[begin]==1 ? string(W.d[end]) : string(W.d[begin]:W.d[end])
   else n= hasdecor(io) ? joindigits(W.d) : string(W.d) end
   if hasdecor(io) printTeX(io,"\\mathfrak S_{$n}")
   else print(io,"coxsym($n)")
@@ -1134,9 +1140,10 @@ PermRoot.reflrep(W::CoxHyp)=reflrep.(Ref(W),1:ngens(W))
 is defined only for `I=1:m` for `m≤ngens(W)`.
 """
 function PermRoot.reflection_subgroup(W::CoxHyp,I::AbstractVector{Int})
-  if I!=1:length(I) error(I," should be 1:n for some n") end
-  CoxHyp(Group(gens(W)[I]),filter(t->abs(t[2]!=W.n),W.roots),
-                                    length(I),Dict{Symbol,Any}())
+  m=length(I)
+  if I!=1:m error(I," should be 1:n for some n") end
+  CoxHyp(Group(gens(W)[I]),filter(t->all(k->abs(k)<=m,t),W.roots),
+                                    m,Dict{Symbol,Any}())
 end
 PermRoot.cartan(W::CoxHyp)=cartan(:B,W.n)
 #------------------------ MatCox ------------------------------

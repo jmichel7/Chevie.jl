@@ -321,8 +321,9 @@ Family(0011) permuted((1,2,3),imprimitive family)
 function Perms.invpermute(f::Family,p::Union{Perm,SPerm})
   f=Family(copy(f.prop))
   if p isa SPerm && !all(==(1),signs(p))
-    if haskey(f,:signs) f.signs.*=signs(p) else f.signs=signs(p) end
-    f.fourierMat=Diagonal(signs(p))*f.fourierMat*Diagonal(signs(p))
+    sgn=Int.(signs(p))
+    if haskey(f,:signs) f.signs.*=sgn else f.signs=sgn end
+    f.fourierMat=Diagonal(sgn)*f.fourierMat*Diagonal(sgn)
     p=Perm(p)
   end
   for n in [:x,:chi,:perm,:special,:cospecial]
@@ -353,7 +354,7 @@ end
 chevieset(:families,:C1,
   Family(;group="C1",name="C_1",explanation="trivial",
          charLabels=[""],fourierMat=[1;;],eigenvalues=[1],
-         mellin=[[1]],mellinLabels=[""]))
+         mellin=[1;;],mellinLabels=[""]))
 
 chevieset(:families,Symbol("C'1"),
   Family(;group="C1", name="C'_1",explanation="-trivial",
@@ -366,7 +367,7 @@ chevieset(:families,:C2,
   fourierMat=1//2*[1 1 1 1;1 1 -1 -1;1 -1 1 -1;1 -1 -1 1],
   eigenvalues=[1,1,1,-1],
   perm=Perm(),
-  mellin=[[1,1,0,0],[1,-1,0,0],[0,0,1,1],[0,0,1,-1]],
+  mellin=[1 1 0 0;1 -1 0 0;0 0 1 1;0 0 1 -1],
   mellinLabels=["(1,1)","(1,g2)","(g2,1)","(g2,g2)"]))
 
 chevieset(:families,:LTQZ2,
@@ -394,9 +395,9 @@ chevieset(:families,:S3,
   eigenvalues=[1,1,1,1,1,-1,E(3),E(3,2)],
   perm=Perm(7,8),
   lusztig=true, # does not satisfy (ST)^3=1 but (SPT)^3=1
-  mellin=[[1,0,0,2,1,0,0,0],[0,1,0,0,0,1,0,0],[0,0,1,0,0,0,1,1],[1,0,0,-1,1,0,
-   0,0],[1,0,0,0,-1,0,0,0],[0,1,0,0,0,-1,0,0],[0,0,1,0,0,0,E(3),E(3,2)],
-   [0,0,1,0,0,0,E(3,2),E(3)]],
+  mellin=[1 0 0 2 1 0 0 0;0 1 0 0 0 1 0 0;0 0 1 0 0 0 1 1;1 0 0 -1 1 0 0 0;
+          1 0 0 0 -1 0 0 0;0 1 0 0 0 -1 0 0;0 0 1 0 0 0 E(3) E(3,2);
+          0 0 1 0 0 0 E(3,2) E(3)],
   mellinLabels=["(1,1)","(g2,1)","(g3,1)","(1,g3)","(1,g2)","(g2,g2)",
                   "(g3,g3)","(g3,g3^2)"]))
 
@@ -851,7 +852,7 @@ function twisted_drinfeld_double_cyclic(n,ζ,pivotal=(1,1))
   ω(a,b,c)=ζ^(mod(a,n)*div(mod(b,n)+mod(c,n),n))
   θ(g,a,b)=ω(g,a,b)*inv(ω(a,g,b))*ω(a,b,g) #θ_g(a,b)
   γ(g,a,b)=ω(a,b,g)*inv(ω(a,g,b))*ω(g,a,b) #γ_g(a,b)
-  simple=map(i->map(j->(i,root(prod(k->θ(i,1,k),1:n-1),n)*E(n,j)),0:n-1),0:n-1)
+  simple=map(i->map(j->(i,root(prod(k->θ(i,1,k),1:n-1;init=E(1)),n)*E(n,j)),0:n-1),0:n-1)
   # if a is a representation with cocycle θᵢ then 
   # 1=a(n)=θₐ(1,n-1)⁻¹a(1)a(n-1)=…=θₐ(1,n-1)⁻¹*θₐ(1,n-2)⁻¹…θₐ(1,1)⁻¹a(1)^n 
   simple=vcat(simple...)

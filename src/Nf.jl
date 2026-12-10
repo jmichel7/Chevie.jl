@@ -281,9 +281,10 @@ NF(gens::AbstractVector)=isempty(gens) ? CF(1) : NF(Cyc.(gens))
 NF(gens::Union{Cyc,Root1,Integer,Rational{<:Integer}}...)=NF(collect(Cyc.(gens)))
 
 Base.:(==)(a::NumberField,b::NumberField)=conductor(a)==conductor(b) && 
-  gens(a.stabilizer)==gens(b.stabilizer)
+  sort(elements(a.stabilizer))==sort(elements(b.stabilizer))
 
-Base.:hash(a::NumberField,h::UInt)=hash(conductor(a),hash(gens(a.stabilizer),h))
+Base.:hash(a::NumberField,h::UInt)=
+  hash(conductor(a),hash(sort(elements(a.stabilizer),h)))
 
 CyclotomicNumbers.conductor(F::NumberField)=F.conductor
 
@@ -396,7 +397,7 @@ function CyclotomicNumbers.galois(F::NumberField)
   c=conductor(F)
   if c==1 return Group([Aut(F,1)]) end
   l=vcat(values(gens_prime_residues(c))...)
-  g=Group(unique(NFAut.(Ref(F),Mod.(l,c))))
+  g=Group(unique(Aut.(Ref(F),Mod.(l,c))))
   Group(abelian_gens(g))
 end
 
