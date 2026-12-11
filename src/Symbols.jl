@@ -209,7 +209,10 @@ Partition(a::AbstractVector{<:Integer})=Partition(collect(a))
 rank(p::Partition)=sum(p.l)
 Base.length(p::Partition)=length(p.l)
 Base.sign(p::Partition)=(-1)^(rank(p)-length(p))
-Base.isless(a::Partition,b::Partition)=rank(a)<rank(b) || a.l<b.l
+function Base.isless(a::Partition,b::Partition)
+  ra=rank(a); rb=rank(b)
+  ra<rb || (ra==rb && a.l<b.l)
+end
 Base.:adjoint(a::Partition)=Partition(conjugate_partition(a.l))
 Base.getindex(a::Partition,i)=i>length(a) ? 0 : a.l[i]
 Combinat.dominates(a::Partition,b::Partition)=dominates(a.l,b.l)

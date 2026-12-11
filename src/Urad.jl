@@ -419,7 +419,7 @@ function UnipotentGroup(W::FiniteCoxeterGroup;chevalley=nothing,order=1:nref(W))
       end
     end
   end
-  UnipotentGroup(W,1:nref(W),
+  UnipotentGroup(W,collect(order),
     map((s,n,c)->(r=s.r,s=s.s,rs=s.rs,N=n.N,comm=c),special,N,comm),
         Dict{Symbol,Any}())
 end
@@ -508,7 +508,11 @@ u1(2)u2(4)u3(-8)u4(32)u5(-128)u6(512)
 """
 (U::UnipotentGroup)(i::Integer)=UnipotentElement(U, [i=>1])
 
-(U::UnipotentGroup)(l::Pair{Int}...)=UnipotentElement(U,reorder(U,collect(l)))
+function (U::UnipotentGroup)(l::Pair{Int}...)
+  if isempty(l) return UnipotentElement(U,Pair{Int,Int}[]) end
+  l=[Int(first(p))=>c for (p,c) in zip(l,promote(map(last,l)...))]
+  UnipotentElement(U,reorder(U,l))
+end
 
 Base.show(io::IO,U::UnipotentGroup)=print(io,"UnipotentGroup(",U.W,")")
 

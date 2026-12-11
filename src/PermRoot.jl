@@ -2196,7 +2196,7 @@ julia> W=complex_reflection_group(24)
 G₂₄
 
 julia> p=invariants(W)[1](x,y,z)
-Mvp{Rational{Int64}}: (14//1)x⁴+(-12//1)x²y²+(-42//1)x²yz+(21//2)x²z²+(18//7)y⁴+(-6//1)y³z+(-9//2)y²z²+(-21//8)z⁴
+Mvp{Rational{Int64}}: 14x⁴-12x²y²-42x²yz+(21//2)x²z²+(18//7)y⁴-6y³z+(-9//2)y²z²+(-21//8)z⁴
 
 julia> map(v->^(v,reflrep(W,1);vars=[:x,:y,:z]),(x,y,z))
 ((1//2)x+(3√-7/14)y, (-√-7/2)x+(-1//2)y, z)

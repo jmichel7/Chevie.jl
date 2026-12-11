@@ -292,6 +292,7 @@ It uses the formula in  [ss; 1.2(1)](@cite)  for ``T/T^{σ0}`` which is
 `Ker(1+σ+σ^2+...)/Im(σ-Id)`.
 """
 function fixed_points(T::SubTorus,m)
+  if size(T.gens,1)==0 return (T,SemisimpleElement{Root1}[]) end
   n=map(z->solutionmat(T.gens,transpose(m)*z),eachrow(T.gens)) #action of m on T
   if nothing in n || !all(isinteger,toM(n))
     error(m," does not stabilize ",T)

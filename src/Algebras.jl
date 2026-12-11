@@ -241,8 +241,8 @@ basismult(A::FiniteDimAlgebra,i::Integer,j::Integer)=A.multable[i,j]
 
 function Base.:*(a::AlgebraElt, b::AlgebraElt)
   res=Pair{Int,promote_type(valtype(a.d),valtype(b.d))}[]
-  for (i,c) in a.d, (i1,c1) in b.d
-    append!(res,[k=>c*c1*c2 for (k,c2) in basismult(a.A,i,i1)])
+  for (i,c) in a.d, (i1,c1) in b.d, (k,c2) in basismult(a.A,i,i1) 
+    push!(res,k=>c*c1*c2)
   end
   AlgebraElt(a.A,ModuleElt(res))
 end
@@ -423,7 +423,7 @@ end
   
 #  SUB.injection:=AlgebraHomomorphismByLinearity(SUB,A,SUB.basisinclusion);
 function PermRoot.inclusion(A::SubAlgebra,h::AlgebraElt)
-  sum(c*A.inclusion[i] for (i,c) in h.d)
+  sum(c*A.inclusion[i] for (i,c) in h.d;init=zero(one(A.parent)))
 end
 
 #  SUB.belongs:=v->A.EltToVector(v) in subspace;
@@ -786,7 +786,14 @@ end
 
 Base.show(io::IO,A::GroupAlgebra{T}) where T =print(io,"Algebra(",A.group,",",T,")")
 
-embedding(A::GroupAlgebra{T,E},g::E) where{T,E}=findfirst(==(g),A.elts)
+#embedding(A::GroupAlgebra{T,E},g::E) where{T,E}=findfirst(==(g),A.elts)
+function embedding(A::GroupAlgebra{T,E},g::E) where{T,E}
+  index=get!(A,:embedding_index) do
+    Dict{E,Int}(g=>i for (i,g) in enumerate(A.elts))
+  end::Dict{E,Int}
+  index[g]
+end
+
 
 """
 `GroupAlgebra(G,T=Int)` group algebra of `G` with coefficients `T`

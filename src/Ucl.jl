@@ -411,7 +411,11 @@ function Base.show(io::IO,u::UnipotentClass)
   print(io,"UnipotentClass(",name(io,u),")")
 end
 
-representative(W,u::UnipotentClass)=prod(UnipotentGroup(W),u.rep)
+function representative(W,u::UnipotentClass)
+  U=UnipotentGroup(W)
+  prod(U,u.rep;init=one(U(1)))
+end
+
 
 """
 `induced_linear_form(W, H, h)`
@@ -862,6 +866,10 @@ function UnipotentClasses(W::Union{FiniteCoxeterGroup,CoxeterCoset},p=0)
           u.dynkin=zeros(Int,sum(length,l))
           for i in 1:length(l) u.dynkin[l[i]]=v[i].dynkin end
         end
+      end
+      if all(x->haskey(x,:rep),v)
+       u.rep=reduce(vcat,map(i->inclusion(reflection_subgroup(W,l[i]),v[i].rep),
+                           eachindex(v));init=Int[])
       end
       if all(x->haskey(x,:balacarter),v)
         u.balacarter=reduce(vcat,map(j->j>0 ? x[j] : -x[-j],v[i].balacarter)

@@ -85,10 +85,10 @@ julia> tden=Trunc(den,4,:x) # convenience for Trunc(Pol(den,:x),4)
 Trunc{Mvp{Int64, Int64}}: -y+x+O(x⁴)
 
 julia> tfrac=Trunc(frac,4,:x)
-Trunc{Mvp{Int64, Int64}}: -1-2y⁻¹x-2y⁻²x²-2y⁻³x³+O(x⁴)
+Trunc{Mvp{Rational{Int64}, Int64}}: -1-2y⁻¹x-2y⁻²x²-2y⁻³x³+O(x⁴)
 
 julia> tden*tfrac
-Trunc{Mvp{Int64, Int64}}: y+x+O(x⁴)
+Trunc{Mvp{Rational{Int64}, Int64}}: y+x+O(x⁴)
 ```
 We also have Padé approximants:
 ```julia-repl
@@ -188,7 +188,7 @@ end
 # Newton's algorithm see [p.136; gcl92]
 function Base.inv(q::Trunc)
   if iszero(q) error("inv(0)") end
-  y=Trunc([1//first(q.c)],-q.v)
+  y=Trunc([inv(first(q.c)*1//1)],-q.v)
   two=Trunc(2,length(q))
   k=1
   while true

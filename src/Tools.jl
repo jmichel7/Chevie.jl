@@ -17,13 +17,13 @@ best_empty(::Type{T})where T = T<:Rational{<:Integer} ? Int :
 
 function best_eltype(m::AbstractArray)
   if isempty(m) best_empty(eltype(m))
-  else reduce(promote_type,best_type.(m))
+  else mapreduce(best_type,promote_type,m)
   end
 end
 
 function best_eltype(m::ModuleElt{P,C})where {P,C}
   if isempty(m) C
-  else reduce(promote_type,best_type.(values(m)))
+  else mapreduce(best_type,promote_type,values(m))
   end
 end
 best_type(m::ModuleElt{P,C}) where {P,C}=ModuleElt{P,best_eltype(m)}

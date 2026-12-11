@@ -951,7 +951,7 @@ const coxsym=coxeter_symmetric_group
 function coxsym(d::AbstractVector{<:Integer},n=isempty(d) ? 0 : maximum(d))
   if isempty(d) 
     return CoxSym(Group(Perm{Perms.Idef}[],Perm()),Tuple{Int64, Int64}[],
-          Perm{Perms.Idef}[],Int[],0,
+          Perm{Perms.Idef}[],Int[],n,
           Dict{Symbol,Any}(:unique_refls=>Int[],:simple_reps=>Int[]))
   end
   if !(issorted(d) && d[1]>=1) error(d," should be increasing and positive") end
@@ -1038,6 +1038,7 @@ The  only reflection subgroups defined for  `coxsym(n)` are for `I=a:b` for
 `1≤a≤b≤n`
 """
 function PermRoot.reflection_subgroup(W::CoxSym,I::AbstractVector{Int})
+  if isempty(I) return coxsym(I,W.n) end
   if !(issorted(I) && I[end]<=length(W.d)-1 && I==I[1]:I[end])
     error(I," should be a condecutive subset of ",1:length(W.d))
   end

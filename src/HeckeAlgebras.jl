@@ -710,10 +710,9 @@ end
 function isrepresentation(W::Group,t;details=false)
   res=true
   for (i,o) in enumerate(ordergens(W))
-    rel=isone(t(i)^o)
-    if !rel
+    if !isone(t[i]^o)
       if !details return false end
-      println("Error in ",ordinal(i)," order relation");
+      println("Error in order of ",ordinal(i)," generator");
       res=false
     end
   end
