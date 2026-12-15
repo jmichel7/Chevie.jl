@@ -1339,7 +1339,7 @@ function char_values(H::HeckeAlgebra,w::Vector{<:Integer})
   if !isnothing(p) return CharTable(H).irr[:,p] end
   map(representations(H))do r
     if isnothing(r) return nothing end
-    first(traces_words_mats(r,[w]))
+    tr(first(words_mats(r,[w])))
   end
 end
 

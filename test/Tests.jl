@@ -236,7 +236,7 @@ function charfromrepr(gr,words)
   else gens=gr
   end
   if isempty(gens) return fill(1,length(words)) end
-  traces_words_mats(gens,words)
+  tr.(words_mats(gens,words))
 end
   
 # find matrices gr as a representation of a group or Hecke algebra

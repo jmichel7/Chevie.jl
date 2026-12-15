@@ -68,9 +68,9 @@ function:  it takes  a string  and provides  Julia translations of matching
 
 ```julia-rep1
 julia> gap("words")
-CharRepresentationWords  =>  traces_words_mats
-CoxeterWords(W[,l])      =>  word.(Ref(W),elements(W[,l]))
-GarsideWords             =>  elements
+CharRepresentationWords(r,w)  =>  tr.(words_mats(r,w))
+CoxeterWords(W[,l])           =>  word.(Ref(W),elements(W[,l]))
+GarsideWords                  =>  elements
 ```
 You can then access online help for the functions you have found.
 

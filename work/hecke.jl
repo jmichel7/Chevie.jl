@@ -381,7 +381,7 @@ function from_representations(H,inds=1:nconjugacy_classes(H.W))
     r=improve_type(representation(H,i))
     if !isnothing(r)
       print(i," ")
-      t[i,:]=traces_words_mats(r,cl)
+      t[i,:]=tr.(words_mats(r,cl))
     end
   end
   println()

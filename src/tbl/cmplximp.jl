@@ -365,7 +365,7 @@ information  about  it  necessary  to  compute  the  function `Δ` in [hr98;
     reps=map(i->chevieget(:imp,:HeckeRepresentation)(p,q,r,para,rootpara,i),
              1:length(res[:classes]))
     res[:irreducibles]=toM(improve_type(map(reps)do r
-      traces_words_mats(r,cl[:classwords])
+                    tr.(words_mats(r,cl[:classwords]))
     end))
   end
   res[:centralizers]=map(x->div(res[:size],x), res[:classes])

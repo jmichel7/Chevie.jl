@@ -1519,7 +1519,12 @@ julia> rightlcmc(B(2,1,2)^2,B(3,2)^2)
 """
 rightlcm(elts::Vararg{GarsideElt,N}) where N=reverse(leftlcm(map(reverse,elts)...))
 
-Cosets.Frobenius(x::GarsideElt,phi)=clone(x,Frobenius.(x.elm,phi))
+function Cosets.Frobenius(x::GarsideElt,phi)
+  if x.M isa DualBraidMonoid && Frobenius(x.M.δ,phi)!=x.M.δ 
+    error("monoid not stable by Frobenius")
+  end
+  clone(x,Frobenius.(x.elm,phi))
+end
 
 """
 `image(b::GarsideElt)` or `image(b::LocallyGarsideElt)`
