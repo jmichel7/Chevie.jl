@@ -1670,7 +1670,7 @@ julia> left_divisors(D(D.δ))
 function DualBraidMonoid(W::CoxeterGroup;
   c=reduce(vcat,bipartite_decomposition(W)),revMonoid=nothing)
   δ=W(c...)
-  M=DualBraidMonoid(δ,order(δ),"δ",c,refls(W,1:nref(W)),one(W),W,Dict{Symbol,Any}())
+  M=DualBraidMonoid(δ,order(δ),"δ",collect(c),refls(W,1:nref(W)),one(W),W,Dict{Symbol,Any}())
   if revMonoid===nothing
     M.revMonoid=DualBraidMonoid(W;c=reverse(c),revMonoid=M)
   else M.revMonoid=revMonoid
