@@ -796,8 +796,8 @@ function Base.show(io::IO, WF::Spets)
   end
 end
 
-PermRoot.reflrep(WF::Spets,w)=WF.F*reflrep(Group(WF),WF.phi\w)
-PermRoot.reflrep(WF::Spets)=(gens=reflrep(Group(WF)),F=WF.F)
+PermRoot.reflection_representation(WF::Spets,w)=WF.F*reflrep(Group(WF),WF.phi\w)
+PermRoot.reflection_representation(WF::Spets)=(gens=reflrep(Group(WF)),F=WF.F)
 
 """
 `Frobenius(WF)(x,i=1)`

@@ -1564,7 +1564,7 @@ function parabolic_reps(W::PermRootGroup,s)
 end
 
 """
-`reflection_representation(W::ComplexReflectionGroup,w)` or `reflrep(W,w)`
+`reflection_representation(W::Union{ComplexReflectionGroup,Spets},w)` or `reflrep(W,w)`
 
 Let  `V` be the space on  which `W` acts as a  reflection group and let `w∈
 W`,  represented  as  a  permutation  of  the roots. The function `reflrep`
@@ -1868,10 +1868,12 @@ function Base.:*(W::PRG,V::PRG)
 end
 
 """
-`reflection_representation(W::ComplexReflectionGroup)` or `reflrep(W)`
+`reflection_representation(W::Union{ComplexReflectionGroup,Spets})` or `reflrep(W)`
 
 returns  `reflrep.(Ref(W),gens(W))`,  that  is  the  generators  of  `W` as
-matrices.
+matrices.  For  a  `Spets`,  it  returns  a  named tuple with field `.gens`
+containing  the matrices for  `gens(Group(W))` and a  field `.F` containing
+the matrix for `W.phi`.
 """
 reflection_representation(W::PRG)=W.reflrep
 
