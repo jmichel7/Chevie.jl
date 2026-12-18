@@ -813,6 +813,17 @@ julia> xdisplay(uc;cols=[5,6,7],spaltenstein=true,frame=true,mizuno=true,
 │1     │              Id:1ₚ′                                 │
 └──────┴─────────────────────────────────────────────────────┘
 ```
+In the default display for unipotent classes, the columns are:
+
+  - 1. The name of the class
+  - 2. The Dynkin-Richardson diagram
+  - 3. The dimension of the variety of Borels containing the class.
+  - 4. The centralizer of an element of the class: the power of `q` gives the
+       dimension of the unipotent part, the name of the reductive part follows,
+       then `A(u)` is given in a special notation: `Zᵢ` (cyclic) `Sᵢ` (symmetric)
+  - 5. and higher: the springer correspondance as pairs: character of `A(u)`: 
+       character of the Weyl group (for non-principal Springer series, of the
+       relative Weyl group)
 """
 function UnipotentClasses(W::Union{FiniteCoxeterGroup,CoxeterCoset},p=0)
 # we construct the unipotentclasses record for a general reductive group
@@ -1756,19 +1767,46 @@ The  example above shows  that the special  pieces may be  different in bad
 characteristic.
 """
 function special_pieces(uc)
-  W=uc.spets
-  ch=charinfo(W)
-  specialch=findall(iszero,ch.a-ch.b) # special characters of W
-  specialc=first.(uc.springerseries[1][:locsys][specialch])
-  sort!(specialc,by=c->-uc.classes[c].dimBu)
-  m=transpose(incidence(uc.orderclasses))
-  map(eachindex(specialc))do i
-    p=m[specialc[i],:]
-    for j in 1:i-1 p.&=.!m[specialc[j],:] end
-    p=eachindex(p)[p]
-    sort!(p,by=c->uc.classes[c].dimBu)
-    p
+  get!(uc,:special_pieces)do
+    W=uc.spets
+    ch=charinfo(W)
+    specialch=findall(iszero,ch.a-ch.b) # special characters of W
+    specialc=first.(uc.springerseries[1][:locsys][specialch])
+    sort!(specialc,by=c->-uc.classes[c].dimBu)
+    m=transpose(incidence(uc.orderclasses))
+    map(eachindex(specialc))do i
+      p=m[specialc[i],:]
+      for j in 1:i-1 p.&=.!m[specialc[j],:] end
+      p=eachindex(p)[p]
+      sort!(p,by=c->uc.classes[c].dimBu)
+      p
+    end
+  end::Vector{Vector{Int}}
+end
+
+function Chars.classinfo(uc,i)
+  cl=uc.classes[i]
+  WF=uc.spets
+  if WF isa Spets W=Group(WF)
+  else W=WF;WF=spets(W) end
+  xprint("class ",name(rio(),cl))
+  if haskey(cl,:mizuno) xprint("\tmizuno: ",name(rio(mizuno=true),cl)) end
+  if haskey(cl,:shoji) xprint("\tshoji: ",name(rio(shoji=true),cl)) end
+  xprintln()
+  print("dimension of class: ",2nref(W)-2cl.dimBu)
+  println(" of variety of Borels containing u: ",cl.dimBu)
+  if haskey(cl,:dynkin) 
+    xprintln("Dynkin-Richardson diagram: ",joindigits(cl.dynkin))
   end
+  if haskey(cl, :balacarter)
+    b=fill('.',ngens(W))
+    for i in cl.balacarter if i>0 b[i]='2' else b[-i]='0' end end
+    xprintln("Bala-Carter parameter: ",String(b))
+  end
+  xprintln("centralizer:\n\tdimension of unipotent radical: ",cl.dimunip,
+        "\n\treductive part: ",cl.red,"\n\tA(u): ",cl.Au)
+  U=UnipotentGroup(W)
+  if haskey(cl,:rep) xprintln("representative: ",prod(U.(cl.rep)),root=true) end
 end
 
 end
