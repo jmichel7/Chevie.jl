@@ -3241,7 +3241,7 @@ chevieset(:E8, :UnipotentClasses, function(p)
   Dict{Symbol, Any}(:name => "2A_2{+}2A_1", :succ => ["A3+2A1"], :dynkin => [0, 0, 0, 0, 1, 0, 0, 0], :balacarter => [1, 2, 3, 5, 6, 8], :red => coxgroup(:B, 2), :rep => [1, 3, 2, 5, 6, 8]), 
   Dict{Symbol, Any}(:name => "A_3{+}A_1", :succ => ["A3+2A1", "D4(a1)"], :dynkin => [0, 0, 0, 0, 0, 1, 0, 1], :balacarter => [1, 2, 4, 5], :red => coxgroup(:B, 3)*coxgroup(:A, 1), :rep => [1, 3, 4, 6]), 
   Dict{Symbol, Any}(:name => "2A_2{+}A_1", :succ => ["2A2+2A1", "A3+A1"], :dynkin => [1, 0, 0, 0, 0, 0, 1, 0], :balacarter => [1, 2, 3, 5, 6], :red => coxgroup(:G, 2)*coxgroup(:A, 1), :rep => [1, 3, 2, 5, 6]), 
-  Dict{Symbol, Any}(:name => "A_3", :succ => ["D4(a1)", "A3+A1"], :dynkin => [1, 0, 0, 0, 0, 0, 0, 2], :balacarter => [1, 3, 4], :red => coxgroup(:B, 5), :rep => [1, 3, 4]), 
+  Dict{Symbol, Any}(:name => "A_3", :succ => ["A3+A1"], :dynkin => [1, 0, 0, 0, 0, 0, 0, 2], :balacarter => [1, 3, 4], :red => coxgroup(:B, 5), :rep => [1, 3, 4]), 
   Dict{Symbol, Any}(:name => "2A_2", :succ => ["2A2+A1"], :dynkin => [2, 0, 0, 0, 0, 0, 0, 0], :Au => Z(2), :balacarter => [1, 3, 5, 6], :red => coxgroup(:G, 2)*coxgroup(:G, 2), :AuAction => ExtendedReflectionGroup(coxgroup(:G, 2)*coxgroup(:G, 2), perm"(1,3)(2,4)"), :rep => [1, 3, 5, 6]), 
   Dict{Symbol, Any}(:name => "A_2{+}3A_1", :succ => ["2A2"], :dynkin => [0, 0, 1, 0, 0, 0, 0, 0], :balacarter => [1, 2, 3, 5, 7], :red => coxgroup(:G, 2)*coxgroup(:A, 1), :rep => [1, 3, 2, 5, 7]), 
   Dict{Symbol, Any}(:name => "A_2{+}2A_1", :succ => ["A3", "A2+3A1"], :dynkin => [0, 0, 0, 0, 0, 1, 0, 0], :balacarter => [1, 2, 3, 5], :red => coxgroup(:B, 3)*coxgroup(:A, 1), :rep => [1, 3, 5, 7]), 

@@ -916,6 +916,7 @@ function UnipotentClasses(W::Union{FiniteCoxeterGroup,CoxeterCoset},p=0)
     o=map(x->cart2lin(ll,x),o)
     setdiff(o,[cart2lin(ll,v)])
   end
+  orderclasses=hasse(CPoset(incidence(CPoset(orderclasses))))
   springerseries=map(cartesian(map(x->x.springerseries,uc)...)) do v
 #   if isempty(v) return Dict(:Z=>[],:levi=>[],:locsys=>[[1,1]])
     if length(v)==1
@@ -1807,6 +1808,11 @@ function Chars.classinfo(uc,i)
         "\n\treductive part: ",cl.red,"\n\tA(u): ",cl.Au)
   U=UnipotentGroup(W)
   if haskey(cl,:rep) xprintln("representative: ",prod(U.(cl.rep)),root=true) end
+  s=special_pieces(uc)
+  p=findfirst(l->i in l,s)
+  if i==s[p][1] println("special")
+  else println("in special piece of ",name(rio(),uc.classes[s[p][1]]))
+  end
 end
 
 end

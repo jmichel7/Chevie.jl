@@ -47,26 +47,26 @@ u2(4)
 We can make more complicated elements:
 
 ```julia-repl
-julia> U(2=>4)*U(4=>5)
-u2(4)u4(5)
+julia> U(2=>4)*U(4)
+u2(4)u4
 
-julia> U(2=>4,4=>5)
-u2(4)u4(5)
+julia> U(2=>4,4)
+u2(4)u4
 ```
 
 If the roots are not in order the element is normalized:
 
 ```julia-repl
-julia> U(4=>5,2=>4)
-u2(4)u4(5)u8(-20)
+julia> U(4,2=>4)
+u2(4)u4u8(-4)
 ```
 
 It is possible to display the decomposition of the roots in simple roots
 instead of their index:
 
 ```julia-rep1
-julia> xprint(U(4=>5,2=>4);root=true)
-u₀₁₀₀₀₀(4)u₀₀₀₁₀₀(5)u₀₁₀₁₀₀(-20)
+julia> xprint(U(4,2=>4);root=true)
+u.₁....(4)u...₁..u.₁.₁..(-4)
 ```
 
 The coefficients in the root subgroups can be elements of arbitrary rings.
@@ -80,7 +80,7 @@ julia> u=U(map(i->i=>Z(2)*Mvp(Symbol("x",Char(i+0x2080))),1:8)...)
 u1(x₁)u2(x₂)u3(x₃)u4(x₄)u5(x₅)u6(x₆)u7(x₇)u8(x₈)
 
 julia> cut(xrepr(u^16;limit=true,root=true),before="u",width=60)
-\u200Bu₂₂₃₄₃₂₁₀(x₁²x₂²x₃³x₄⁴x₅³x₆²x₇)
+\u200Bu₂₂₃₄₃₂₁.(x₁²x₂²x₃³x₄⁴x₅³x₆²x₇)
 \u200Bu₁₂₃₄₃₂₁₁(x₁x₂²x₃³x₄⁴x₅³x₆²x₇x₈)
 \u200Bu₁₂₂₄₃₂₂₁(x₁x₂²x₃²x₄⁴x₅³x₆²x₇²x₈)
 \u200Bu₁₂₂₃₃₃₂₁(x₁x₂²x₃²x₄³x₅³x₆³x₇²x₈)
@@ -212,10 +212,10 @@ function Base.show(io::IO,u::UnipotentElement)
     if isempty(u.list) print(io,"()")
     else for (r,c) in u.list
       if get(io,:root,false)
-        printTeX(io,"u_{"*joindigits(u.U.W.rootdec[r])*"}")
+        printTeX(io,"u_{"*replace(joindigits(u.U.W.rootdec[r]),"0"=>".")*"}")
       else print(io,"u",r)
       end
-      print(io,"(",c,")")
+      if !isone(c) print(io,"(",c,")") end
     end
     end
   else print(io,"U(",join(repr.(u.list),", "),")")
@@ -484,32 +484,31 @@ function reorder(U::UnipotentGroup,l,order=U.order)
 end
 
 """
-`U(r)`
-
 `U(r_1=>c_1,..,r_n=>c_n)`
 
-Where `U` is a `UnipotentGroup`. In the first form the function creates the
-element  `uᵣ(1)`,  and  in  the  second  form  the  element  `u_{r_1}(c_1)…
-u_{r_n}(c_n)`
+Where   `U`  is  a  `UnipotentGroup`.  The  function  creates  the  element
+`u_{r_1}(c_1)…u_{r_n}(c_n)`.  If a `=>c_i`` is omitted  it is assumed to be
+`=>1`.
 
 ```julia-repl
 julia> U=UnipotentGroup(coxgroup(:G,2))
 UnipotentGroup(G₂)
 
 julia> U(2)
-u2(1)
+u2
 
-julia> U(1=>2,2=>4)
-u1(2)u2(4)
+julia> U(1=>2,2)
+u1(2)u2
 
-julia> U(2=>4,1=>2)
-u1(2)u2(4)u3(-8)u4(32)u5(-128)u6(512)
+julia> U(2,1=>2)
+u1(2)u2u3(-2)u4(2)u5(-2)u6(8)
 ```
 """
 (U::UnipotentGroup)(i::Integer)=UnipotentElement(U, [i=>1])
 
-function (U::UnipotentGroup)(l::Pair{Int}...)
+function (U::UnipotentGroup)(l...)
   if isempty(l) return UnipotentElement(U,Pair{Int,Int}[]) end
+  l=map(x->x isa Pair ? x : x=>1,l)
   l=[Int(first(p))=>c for (p,c) in zip(l,promote(map(last,l)...))]
   UnipotentElement(U,reorder(U,l))
 end

@@ -152,7 +152,7 @@ function cmpvec(a,b;na="a",nb="b",pr=ChevieErr)
     if length(t)>0 pr(a[j]," found at ",t,"\n");continue end
     t=findall(==(-a[j]),b)
     if length(t)>0 pr("-",a[j]," found at ",t,"\n");continue end
-    pr(na,"[$j]=",a[j]," not found\n")
+    pr(na,"[$j]=",a[j]," not found ",nb,"[$j]=",b[j],"\n")
   end
 end
 
@@ -485,6 +485,12 @@ function Tunipotentclasses(W,p=nothing)
                   uc.classes[a].name,")=",du[a])
       end
     end
+  end
+  shasse=sort.(hasse(uc.orderclasses))
+  chasse=hasse(CPoset(incidence(CPoset(shasse))))
+  if shasse!=chasse
+    cmpvec(shasse,chasse,na="stored",nb="computed")
+    ChevieErr("p=$p computed hasse!=stored hasse\n")
   end
   for s in uc.springerseries
     cl=first.(s[:locsys])
