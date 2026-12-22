@@ -590,6 +590,12 @@ function divisors(f,M::LocallyGarsideMonoid,s,i=-1)
   map(x->f.(x),f==first ? res : reverse(res))
 end
 
+function δword(M::GarsideMonoid)
+  get!(M,δword)do
+    word(M,M.δ)
+  end::Vector{Int}
+end
+ 
 """
 left_divisors(M::LocallyGarsideMonoid, s)
 
@@ -774,6 +780,7 @@ Base.reverse(::Interval,_,x)=inv(x)
   δ::T
   orderδ::Int
   stringδ::String
+  δword::Vector{Int}
   one::T  # removing and using one(M.W) for one(M) gives more allocations
   atoms::Vector{T}
   W::TW
@@ -782,14 +789,16 @@ end
 # this speeds up a lot, using that orderδ=2
 δad(M::BraidMonoid,x,i::Integer=1)=iseven(i) ? x : x^M.δ
 
+δword(M::BraidMonoid)=M.δword
+
 IntervalStyle(::BraidMonoid)=Interval()
 """
 `BraidMonoid(W::CoxeterGroup)`
 
 The ordinary monoid of the Artin group associated to `W`
 """
-BraidMonoid(W::FiniteCoxeterGroup)=BraidMonoid(longest(W),2,"\\Delta",one(W),
-                                               gens(W),W,Dict{Symbol,Any}())
+BraidMonoid(W::FiniteCoxeterGroup)=BraidMonoid(longest(W),2,"\\Delta",
+  word(W,longest(W)),one(W),gens(W),W,Dict{Symbol,Any}())
 
 Base.show(io::IO, M::BraidMonoid)=print(io,"BraidMonoid(",M.W,")")
 Base.one(M::BraidMonoid)=M.one
@@ -1226,7 +1235,7 @@ function PermGroups.word(b::GarsideElt)
     d,n=fraction(b)
     return vcat(-reverse(word(d)),word(n))
   end
-  for _ in 1:b.pd append!(res,word(M,M.δ)) end
+  for _ in 1:b.pd append!(res,δword(M)) end
   for e in b.elm append!(res,word(M,e)) end
   res
 end
@@ -1697,6 +1706,8 @@ function DualBraidMonoid(W::PermRootGroup;
   M
 end
 
+δword(M::DualBraidMonoid)=M.δword
+
 function CoxGroups.isleftdescent(M::DualBraidMonoid,w,i::Int)
   reflength(M.W,atom(M,i)\w)<reflength(M.W,w)
 end
@@ -1707,7 +1718,7 @@ CoxGroups.isrightdescent(M::DualBraidMonoid,w,i::Int)=isleftdescent(M,w,i)
 Base.one(M::DualBraidMonoid)=M.one
 
 Base.show(io::IO, M::DualBraidMonoid)=print(io,"DualBraidMonoid(",M.W,",c=",
-                                            M.δword,")")
+                                            δword(M),")")
 
 function atomsinbraidmonoid(M::DualBraidMonoid{T,TW})where{T,TW}#for coxgroups
   get!(M,:atomsinbraidmonoid)do
@@ -1745,6 +1756,20 @@ simple `s` of `D`.
 """
 function (B::BraidMonoid)(b::GarsideElt{T,<:DualBraidMonoid})where T
   B(b.M,b.M.δ)^b.pd*prod(x->B(b.M,x),b.elm;init=B())
+end
+
+function left_divisors2(M::DualBraidMonoid,s)
+  res=[[one(M)]] 
+  if isempty(M.atoms) return res end
+  l=M.atoms[word(M,s)]
+  ll=hurwitzorbit(l)
+  prev=first.(ll)
+  push!(res,unique(prev))
+  for i in 2:length(l)
+    for j in 1:length(prev) prev[j]*=ll[j][i] end
+    push!(res,unique(prev))
+  end
+  res
 end
 
 #----------------------------------------------------------------------------
