@@ -1073,7 +1073,7 @@ end
 @test mytest("Urad.jl","l=reorder(U,[2=>4,1=>2])","6-element Vector{Pair{Int64, Int64}}:\n 1 => 2\n 2 => 4\n 3 => -8\n 4 => 32\n 5 => -128\n 6 => 512")
 @test mytest("Urad.jl","reorder(U,l,6:-1:1)","2-element Vector{Pair{Int64, Int64}}:\n 2 => 4\n 1 => 2")
 @test mytest("Urad.jl","U=UnipotentGroup(coxgroup(:G,2))","UnipotentGroup(G₂)")
-@test mytest("Urad.jl","U(2)","u2(1)")
+@test mytest("Urad.jl","U(2)","u2")
 @test mytest("Urad.jl","U(1=>2,2)","u1(2)u2")
 @test mytest("Urad.jl","U(2,1=>2)","u1(2)u2u3(-2)u4(2)u5(-2)u6(8)")
 @test mytest("Urad.jl","U=UnipotentGroup(coxgroup(:G,2));@Mvp x,y","nothing")

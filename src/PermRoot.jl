@@ -1184,6 +1184,8 @@ const refleigen=reflection_eigenvalues
 
 function refleigen(t::TypeIrred)
   if haskey(t,:orbit) t=t.orbit[1] end #orbits are trivial after above function
+  ll=chevieget(t,:refleigen)
+  if !isnothing(ll) return ll end
   ct=CharTable(t).irr[charinfo(t).extRefl,:]
   l=map(v->Pol(reverse(v).*((-1).^axes(ct,1))),eachcol(ct))
   l=CycPol.(l)

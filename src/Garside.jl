@@ -590,11 +590,7 @@ function divisors(f,M::LocallyGarsideMonoid,s,i=-1)
   map(x->f.(x),f==first ? res : reverse(res))
 end
 
-function δword(M::GarsideMonoid)
-  get!(M,δword)do
-    word(M,M.δ)
-  end::Vector{Int}
-end
+δword(M::GarsideMonoid)=word(M,M.δ)
  
 """
 left_divisors(M::LocallyGarsideMonoid, s)
@@ -1758,19 +1754,21 @@ function (B::BraidMonoid)(b::GarsideElt{T,<:DualBraidMonoid})where T
   B(b.M,b.M.δ)^b.pd*prod(x->B(b.M,x),b.elm;init=B())
 end
 
-function left_divisors2(M::DualBraidMonoid,s)
+function left_divisors(M::DualBraidMonoid{T,<:PermRootGroup},s)where T
   res=[[one(M)]] 
-  if isempty(M.atoms) return res end
   l=M.atoms[word(M,s)]
-  ll=hurwitzorbit(l)
-  prev=first.(ll)
-  push!(res,unique(prev))
+  if isempty(l) return res end
+  ll=hurwitz_orbit(l)
+  elms=first.(ll)
+  push!(res,unique(elms))
   for i in 2:length(l)
-    for j in 1:length(prev) prev[j]*=ll[j][i] end
-    push!(res,unique(prev))
+    for j in 1:length(elms) elms[j]*=ll[j][i] end
+    push!(res,unique(elms))
   end
   res
 end
+
+right_divisors(M::DualBraidMonoid,s)=left_divisors(M,s)
 
 #----------------------------------------------------------------------------
 """
@@ -2628,8 +2626,8 @@ hurwitz(l,b::GarsideElt)=hurwitz(l,word(b))
 
 # For a list l of group elements, returns the Hurwitz orbit of l.
 # To find the dual atoms apply it to an expression for a Coxeter element
-# like l=B.(1:ngens(W)) and take union(hurwitzorbit(l)...)
-hurwitzorbit(l::AbstractVector)=orbit(1:length(l)-1,l,hurwitz)
+# like l=B.(1:ngens(W)) and take union(hurwitz_orbit(l)...)
+hurwitz_orbit(l::AbstractVector)=orbit(1:length(l)-1,l,hurwitz)
 
 include("cp.jl") # Corran-Picantin monoid
 
